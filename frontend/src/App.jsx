@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import SmoothScroll from "./components/SmoothScroll";
@@ -10,22 +11,55 @@ import About from "./pages/About";
 import TrackOrder from "./pages/TrackOrder";
 import ProductDetail from "./pages/ProductDetail";
 
+// The admin panel is loaded only when someone opens /admin.
+const AdminLayout = lazy(() => import("./Admin/AdminLayout"));
+const AdminLogin = lazy(() => import("./Admin/AdminLogin"));
+const AdminDashboard = lazy(() => import("./Admin/AdminDashboard"));
+const AdminOrders = lazy(() => import("./Admin/AdminOrders"));
+const AdminProducts = lazy(() => import("./Admin/AdminProducts"));
+const AdminCoupons = lazy(() => import("./Admin/AdminCoupons"));
+const AdminReviews = lazy(() => import("./Admin/AdminReviews"));
+const AdminAbandoned = lazy(() => import("./Admin/AdminAbandoned"));
+
+// Public website: navbar, smooth scrolling and footer around every page.
+function SiteLayout() {
+  return (
+    <>
+      <SmoothScroll />
+      <Navbar />
+      <Outlet />
+      <Footer />
+    </>
+  );
+}
+
 function App() {
   return (
     <BrowserRouter>
-      <SmoothScroll />
+      <Suspense fallback={<div className="route-loading" aria-busy="true" />}>
+        <Routes>
+          {/* PUBLIC WEBSITE ROUTES */}
+          <Route element={<SiteLayout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/shop" element={<Shop />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/track-order" element={<TrackOrder />} />
+            <Route path="/product/:id" element={<ProductDetail />} />
+          </Route>
 
-      <Navbar />
+          {/* ADMIN ROUTES */}
+          <Route path="/admin/login" element={<AdminLogin />} />
 
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/shop" element={<Shop />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/track-order" element={<TrackOrder />} />
-        <Route path="/product/:id" element={<ProductDetail />} />
-      </Routes>
-
-      <Footer />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="orders" element={<AdminOrders />} />
+            <Route path="products" element={<AdminProducts />} />
+            <Route path="coupons" element={<AdminCoupons />} />
+            <Route path="abandoned" element={<AdminAbandoned />} />
+            <Route path="reviews" element={<AdminReviews />} />
+          </Route>
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
