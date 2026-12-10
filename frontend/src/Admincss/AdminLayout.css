@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Nunito:wght@600;700;800;900&display=swap");
 
 /* The storefront pads the body for its fixed navbar; the admin has none. */
 body.gad-admin-body {
@@ -7,25 +7,25 @@ body.gad-admin-body {
 
 /* Admin workspace theme surfaces */
 :root[data-admin-theme="light"] {
-     --gad-admin-page: #f4edda;
-     --gad-admin-panel: #fffaf0;
-     --gad-admin-text: #10100e;
-     --gad-admin-muted: #77766e;
-     --gad-admin-line: rgba(16, 16, 14, 0.16);
+     --gad-admin-page: #FFF9F0;
+     --gad-admin-panel: #FFFFFF;
+     --gad-admin-text: #171332;
+     --gad-admin-muted: #77717C;
+     --gad-admin-line: rgba(23, 19, 50, 0.16);
 }
 
 :root[data-admin-theme="dark"] {
-     --gad-admin-page: #101418;
-     --gad-admin-panel: #191f25;
-     --gad-admin-text: #f4edda;
+     --gad-admin-page: #0f0d1f;
+     --gad-admin-panel: #1b1835;
+     --gad-admin-text: #FFF9F0;
      --gad-admin-muted: #a5adb4;
      --gad-admin-line: rgba(255, 255, 255, 0.13);
 }
 
 .gad-admin-shell {
      min-height: 100vh;
-     background: var(--gad-admin-page, #f4edda);
-     color: var(--gad-admin-text, #10100e);
+     background: var(--gad-admin-page, #FFF9F0);
+     color: var(--gad-admin-text, #171332);
      transition: background 0.25s ease, color 0.25s ease;
 }
 
@@ -35,22 +35,22 @@ body.gad-admin-body {
      padding: 32px;
      background: var(--gad-admin-page);
      color: var(--gad-admin-text);
-     font-family: "Space Grotesk", sans-serif;
+     font-family: "DM Sans", sans-serif;
 }
 
 .gad-admin-placeholder {
      padding: 30px;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 14px;
+     border-radius: 20px;
      background: var(--gad-admin-panel);
 }
 
 .gad-admin-placeholder h1 {
      margin: 0 0 10px;
      color: var(--gad-admin-text);
-     font-family: "Anton", sans-serif;
+     font-family: "Nunito", sans-serif;
      font-size: 42px;
-     font-weight: 400;
+     font-weight: 900;
      text-transform: uppercase;
 }
 
@@ -102,7 +102,7 @@ body.gad-admin-body {
           margin: 0 0 10px;
           padding: 14px;
           border: 1px solid var(--gad-admin-line);
-          border-radius: 12px;
+          border-radius: 20px;
           background: var(--gad-admin-panel);
      }
 
@@ -136,4 +136,41 @@ body.gad-admin-body {
      .gad-customers-table-wrap {
           overflow-x: visible !important;
      }
+}
+
+/* =========================================
+   STOREFRONT LOOK: pastel icon tiles and soft cards
+========================================= */
+
+:root[data-admin-theme="light"] .gad-stat-card,
+:root[data-admin-theme="light"] .gad-product-stat-card,
+:root[data-admin-theme="light"] .gad-orders-stat,
+:root[data-admin-theme="light"] .gad-products-panel,
+:root[data-admin-theme="light"] .gad-orders-panel {
+     border-color: #F1E8DF;
+     box-shadow: 0 4px 14px rgba(35, 24, 50, 0.055);
+}
+
+:root[data-admin-theme="light"] .gad-stat-card:nth-child(4n + 1) .gad-stat-icon,
+:root[data-admin-theme="light"] .gad-product-stat-card:nth-child(4n + 1) .gad-product-stat-icon,
+:root[data-admin-theme="light"] .gad-orders-stat:nth-child(6n + 1) .gad-orders-stat-icon {
+     background: #fff0f5;
+     color: #d94f78;
+}
+
+:root[data-admin-theme="light"] .gad-stat-card:nth-child(4n + 2) .gad-stat-icon,
+:root[data-admin-theme="light"] .gad-product-stat-card:nth-child(4n + 2) .gad-product-stat-icon {
+     background: #fff1e4;
+     color: #d9771f;
+}
+
+:root[data-admin-theme="light"] .gad-stat-card:nth-child(4n + 3) .gad-stat-icon {
+     background: #f4edff;
+     color: #7b5bd6;
+}
+
+:root[data-admin-theme="light"] .gad-stat-card:nth-child(4n + 4) .gad-stat-icon,
+:root[data-admin-theme="light"] .gad-orders-stat:nth-child(6n + 6) .gad-orders-stat-icon {
+     background: #eaf6ff;
+     color: #2f86c9;
 }

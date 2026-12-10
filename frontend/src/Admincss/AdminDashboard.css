@@ -6,8 +6,8 @@
      width: 100%;
      max-width: 1600px;
      margin: 0 auto;
-     color: var(--gad-admin-text, #10100e);
-     font-family: "Space Grotesk", sans-serif;
+     color: var(--gad-admin-text, #171332);
+     font-family: "DM Sans", sans-serif;
 }
 
 .gad-dashboard-header {
@@ -20,7 +20,7 @@
 
 .gad-dashboard-eyebrow {
      display: block;
-     color: var(--gad-admin-muted, #77766e);
+     color: var(--gad-admin-muted, #77717C);
      font-size: 10px;
      font-weight: 700;
      letter-spacing: 1.8px;
@@ -29,21 +29,21 @@
 .gad-dashboard-title h1 {
      margin: 5px 0 4px;
      color: var(--gad-admin-text);
-     font-family: "Anton", sans-serif;
+     font-family: "Nunito", sans-serif;
      font-size: clamp(38px, 4vw, 53px);
-     font-weight: 400;
+     font-weight: 900;
      line-height: 1;
      letter-spacing: -0.5px;
 }
 
 .gad-dashboard-title h1 span,
 .gad-panel-heading h2 span {
-     color: #164e74;
+     color: #E85D75;
 }
 
 :root[data-admin-theme="dark"] .gad-dashboard-title h1 span,
 :root[data-admin-theme="dark"] .gad-panel-heading h2 span {
-     color: #eff04c;
+     color: #FFD936;
 }
 
 .gad-dashboard-title p {
@@ -89,7 +89,7 @@
      display: grid;
      place-items: center;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 12px;
+     border-radius: 20px;
      background: var(--gad-admin-panel);
      color: var(--gad-admin-text);
      cursor: pointer;
@@ -98,7 +98,7 @@
 
 .gad-notification-button:hover,
 .gad-notification-button.is-open {
-     border-color: #eff04c;
+     border-color: #FFD936;
 }
 
 .gad-notification-count {
@@ -111,8 +111,8 @@
      place-items: center;
      padding: 0 5px;
      border: 2px solid var(--gad-admin-page);
-     border-radius: 20px;
-     background: #e34c45;
+     border-radius: 26px;
+     background: #E85D75;
      color: white;
      font-size: 10px;
      font-weight: 800;
@@ -126,7 +126,7 @@
      width: min(390px, calc(100vw - 30px));
      overflow: hidden;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 15px;
+     border-radius: 22px;
      background: var(--gad-admin-panel);
      color: var(--gad-admin-text);
      box-shadow: 0 18px 55px rgba(0, 0, 0, 0.2);
@@ -143,9 +143,9 @@
 
 .gad-notification-popover-head h2 {
      margin: 5px 0 3px;
-     font-family: "Anton", sans-serif;
+     font-family: "Nunito", sans-serif;
      font-size: 25px;
-     font-weight: 400;
+     font-weight: 900;
 }
 
 .gad-notification-popover-head p {
@@ -160,7 +160,7 @@
      display: grid;
      place-items: center;
      border: 0;
-     border-radius: 7px;
+     border-radius: 12px;
      background: transparent;
      color: var(--gad-admin-muted);
      cursor: pointer;
@@ -180,7 +180,7 @@
 .gad-notification-tools button {
      border: 0;
      background: transparent;
-     color: #164e74;
+     color: #171332;
      font-family: inherit;
      font-size: 11px;
      font-weight: 700;
@@ -188,7 +188,7 @@
 }
 
 :root[data-admin-theme="dark"] .gad-notification-tools button {
-     color: #eff04c;
+     color: #FFD936;
 }
 
 .gad-notification-list {
@@ -216,7 +216,7 @@
 }
 
 .gad-notification-item.unread {
-     background: rgba(239, 240, 76, 0.09);
+     background: rgba(255, 217, 54, 0.09);
 }
 
 .gad-notification-item-icon {
@@ -224,8 +224,8 @@
      height: 34px;
      display: grid;
      place-items: center;
-     border-radius: 9px;
-     background: #164e74;
+     border-radius: 14px;
+     background: #171332;
      color: white;
 }
 
@@ -269,7 +269,7 @@
      width: 7px;
      height: 7px;
      border-radius: 50%;
-     background: #e34c45;
+     background: #E85D75;
 }
 
 .gad-notification-empty,
@@ -303,7 +303,7 @@
      gap: 8px;
      padding: 13px;
      border: 0;
-     background: #164e74;
+     background: #171332;
      color: white;
      font-family: inherit;
      font-size: 10px;
@@ -322,45 +322,73 @@
      justify-content: space-between;
      overflow: hidden;
      padding: 25px 30px;
-     border-radius: 15px;
-     background: #164e74;
-     color: white;
+     border-radius: 26px;
+     background: linear-gradient(135deg, #fff8dc 0%, #fff0e4 100%);
+     border: 1px solid #F1E8DF;
+     color: #171332;
+     box-shadow: 0 8px 30px rgba(35, 25, 15, 0.06);
+}
+
+:root[data-admin-theme="dark"] .gad-dashboard-welcome {
+     background: linear-gradient(135deg, #2a2440 0%, #1b1835 100%);
+     border-color: rgba(255, 255, 255, 0.1);
+     color: #ffffff;
 }
 
 .gad-dashboard-welcome .gad-dashboard-eyebrow {
-     color: rgba(255, 255, 255, 0.65);
+     color: #77717C;
 }
 
 .gad-dashboard-welcome h2 {
      margin: 9px 0 5px;
-     font-family: "Anton", sans-serif;
+     font-family: "Nunito", sans-serif;
      font-size: clamp(27px, 3vw, 39px);
-     font-weight: 400;
+     font-weight: 900;
 }
 
 .gad-dashboard-welcome h2 em {
-     padding: 0 5px;
-     background: #eff04c;
-     color: #10100e;
+     -webkit-box-decoration-break: clone;
+     box-decoration-break: clone;
+     padding: 0 10px;
+     border-radius: 14px;
+     background: #FFD936;
+     color: #171332;
      font-style: normal;
 }
 
 .gad-dashboard-welcome p {
      margin: 9px 0 0;
-     color: rgba(255, 255, 255, 0.72);
+     color: #77717C;
      font-size: 12px;
 }
 
-.gad-welcome-mark {
-     padding-right: 25px;
-     color: rgba(255, 255, 255, 0.13);
-     font-family: "Anton", sans-serif;
-     font-size: 90px;
-     line-height: 1;
+:root[data-admin-theme="dark"] .gad-dashboard-welcome h2 {
+     color: #ffffff;
 }
 
-.gad-welcome-mark span {
-     color: #eff04c;
+:root[data-admin-theme="dark"] .gad-dashboard-welcome .gad-dashboard-eyebrow,
+:root[data-admin-theme="dark"] .gad-dashboard-welcome p {
+     color: rgba(255, 255, 255, 0.7);
+}
+
+.gad-welcome-mark {
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     width: 150px;
+     height: 150px;
+     margin: -20px 10px -20px 0;
+     border-radius: 50%;
+     background: #ffdf8a;
+     color: #8c5400;
+     border: 3px solid #e8b943;
+     opacity: 0.9;
+}
+
+@media (max-width: 768px) {
+     .gad-welcome-mark {
+          display: none;
+     }
 }
 
 /* STAT CARDS */
@@ -376,7 +404,7 @@
      min-width: 0;
      padding: 18px;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 13px;
+     border-radius: 20px;
      background: var(--gad-admin-panel);
 }
 
@@ -396,23 +424,23 @@
      height: 34px;
      display: grid;
      place-items: center;
-     border-radius: 9px;
-     background: rgba(22, 78, 116, 0.1);
-     color: #164e74;
+     border-radius: 14px;
+     background: rgba(23, 19, 50, 0.1);
+     color: #171332;
 }
 
 :root[data-admin-theme="dark"] .gad-stat-icon {
-     background: rgba(239, 240, 76, 0.12);
-     color: #eff04c;
+     background: rgba(255, 217, 54, 0.12);
+     color: #FFD936;
 }
 
 .gad-stat-value {
      display: block;
      margin-top: 13px;
      color: var(--gad-admin-text);
-     font-family: "Anton", sans-serif;
+     font-family: "Nunito", sans-serif;
      font-size: 31px;
-     font-weight: 400;
+     font-weight: 900;
 }
 
 .gad-stat-card>small {
@@ -436,7 +464,7 @@
      min-width: 0;
      padding: 20px;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 13px;
+     border-radius: 20px;
      background: var(--gad-admin-panel);
 }
 
@@ -451,15 +479,15 @@
 .gad-panel-heading h2 {
      margin: 5px 0 0;
      color: var(--gad-admin-text);
-     font-family: "Anton", sans-serif;
+     font-family: "Nunito", sans-serif;
      font-size: 25px;
-     font-weight: 400;
+     font-weight: 900;
 }
 
 .gad-panel-period {
      padding: 7px 9px;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 6px;
+     border-radius: 12px;
      color: var(--gad-admin-muted);
      font-size: 9px;
      font-weight: 700;
@@ -516,8 +544,8 @@
      width: 55%;
      height: 2px;
      margin-bottom: 23px;
-     border-radius: 5px;
-     background: rgba(22, 78, 116, 0.16);
+     border-radius: 12px;
+     background: rgba(23, 19, 50, 0.16);
 }
 
 .gad-chart-column>span {
@@ -531,7 +559,7 @@
      left: 50%;
      padding: 8px 11px;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 5px;
+     border-radius: 12px;
      background: var(--gad-admin-panel);
      color: var(--gad-admin-muted);
      font-size: 9px;
@@ -569,7 +597,7 @@
      height: 30px;
      display: grid;
      place-items: center;
-     border-radius: 8px;
+     border-radius: 14px;
 }
 
 .gad-status-icon.pending {
@@ -578,8 +606,8 @@
 }
 
 .gad-status-icon.processing {
-     background: rgba(22, 78, 116, 0.12);
-     color: #164e74;
+     background: rgba(23, 19, 50, 0.12);
+     color: #171332;
 }
 
 .gad-status-icon.shipped {
@@ -601,7 +629,7 @@
      padding: 0;
      border: 0;
      background: transparent;
-     color: #164e74;
+     color: #171332;
      font-family: inherit;
      font-size: 10px;
      font-weight: 800;
@@ -611,7 +639,7 @@
 
 :root[data-admin-theme="dark"] .gad-text-link,
 :root[data-admin-theme="dark"] .gad-panel-view-all {
-     color: #eff04c;
+     color: #FFD936;
 }
 
 .gad-panel-view-all {
@@ -644,14 +672,14 @@
      display: grid;
      place-items: center;
      flex: 0 0 36px;
-     border-radius: 9px;
-     background: rgba(22, 78, 116, 0.1);
-     color: #164e74;
+     border-radius: 14px;
+     background: rgba(23, 19, 50, 0.1);
+     color: #171332;
 }
 
 :root[data-admin-theme="dark"] .gad-quick-action-icon {
-     background: rgba(239, 240, 76, 0.12);
-     color: #eff04c;
+     background: rgba(255, 217, 54, 0.12);
+     color: #FFD936;
 }
 
 .gad-quick-action-copy {
@@ -683,7 +711,7 @@
 .gad-recent-orders-empty {
      min-height: 145px;
      border: 1px dashed var(--gad-admin-line);
-     border-radius: 9px;
+     border-radius: 14px;
 }
 
 /* FOOTNOTE */

@@ -9,27 +9,31 @@
 /* LIGHT THEME */
 
 :root[data-admin-theme="light"] {
-     --gad-sidebar-bg: #164e74;
-     --gad-sidebar-text: #ffffff;
-     --gad-sidebar-muted: rgba(255, 255, 255, 0.62);
-     --gad-sidebar-hover: rgba(255, 255, 255, 0.1);
-     --gad-sidebar-active: #eff04c;
-     --gad-sidebar-active-text: #10100e;
-     --gad-sidebar-border: rgba(255, 255, 255, 0.14);
-     --gad-sidebar-bottom: rgba(0, 0, 0, 0.12);
+     --gad-sidebar-bg: #ffffff;
+     --gad-sidebar-text: #171332;
+     --gad-sidebar-muted: #77717C;
+     --gad-sidebar-hover: #FFF1BD;
+     --gad-sidebar-active: #FFD936;
+     --gad-sidebar-active-text: #171332;
+     --gad-sidebar-border: #F1E8DF;
+     --gad-sidebar-bottom: #FFF9F0;
+     --gad-sidebar-logo: #080808;
+     --gad-sidebar-shadow: 3px 0 15px rgba(0, 0, 0, 0.03);
 }
 
 /* DARK THEME */
 
 :root[data-admin-theme="dark"] {
-     --gad-sidebar-bg: #082d43;
+     --gad-sidebar-bg: #120f28;
      --gad-sidebar-text: #ffffff;
      --gad-sidebar-muted: rgba(255, 255, 255, 0.58);
-     --gad-sidebar-hover: rgba(255, 255, 255, 0.09);
-     --gad-sidebar-active: #eff04c;
-     --gad-sidebar-active-text: #10100e;
-     --gad-sidebar-border: rgba(255, 255, 255, 0.12);
+     --gad-sidebar-hover: rgba(255, 217, 54, 0.12);
+     --gad-sidebar-active: #FFD936;
+     --gad-sidebar-active-text: #171332;
+     --gad-sidebar-border: rgba(255, 255, 255, 0.1);
      --gad-sidebar-bottom: rgba(0, 0, 0, 0.2);
+     --gad-sidebar-logo: #ffffff;
+     --gad-sidebar-shadow: none;
 }
 
 /* MAIN SIDEBAR */
@@ -50,6 +54,8 @@
 
      background: var(--gad-sidebar-bg);
      color: var(--gad-sidebar-text);
+     border-right: 1px solid var(--gad-sidebar-border);
+     box-shadow: var(--gad-sidebar-shadow);
 
      transition: background 0.25s ease;
 }
@@ -62,22 +68,32 @@
 }
 
 .gad-admin-logo {
-     font-family: "Anton", sans-serif;
-     font-size: 35px;
-     line-height: 1;
+     display: flex;
+     align-items: center;
+     gap: 9px;
+}
+
+.gad-admin-logo-icon {
+     width: 42px;
+     height: 42px;
+     flex-shrink: 0;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     border-radius: 50%;
+     background: #ffdf8a;
+     color: #8c5400;
+     border: 2px solid #e8b943;
+     box-shadow: 0 3px 8px rgba(220, 170, 40, 0.15);
+}
+
+.gad-admin-logo-name {
+     font-family: "Nunito", sans-serif;
+     font-size: 22px;
+     font-weight: 900;
      letter-spacing: -1px;
-     color: #f4edda;
-}
-
-.gad-admin-logo span {
-     color: #eff04c;
-}
-
-.gad-admin-logo sup {
-     position: relative;
-     top: -9px;
-     font-family: "Space Grotesk", sans-serif;
-     font-size: 10px;
+     line-height: 1.1;
+     color: var(--gad-sidebar-logo);
 }
 
 .gad-admin-brand p {
@@ -119,12 +135,12 @@
 
      padding: 0 14px;
 
-     border-radius: 10px;
+     border-radius: 16px;
 
      color: var(--gad-sidebar-text);
      text-decoration: none;
 
-     font-family: "Space Grotesk", sans-serif;
+     font-family: "DM Sans", sans-serif;
      font-size: 14px;
      font-weight: 600;
 
@@ -159,8 +175,8 @@
      margin-left: auto;
 
      border-radius: 50%;
-     background: #eff04c;
-     color: #10100e;
+     background: #FFD936;
+     color: #171332;
 
      font-size: 11px;
      font-weight: 800;
@@ -185,7 +201,7 @@
      margin-bottom: 13px;
 
      border: 1px solid var(--gad-sidebar-border);
-     border-radius: 10px;
+     border-radius: 16px;
 
      background: var(--gad-sidebar-bottom);
 }
@@ -222,7 +238,7 @@
      border: none;
      border-radius: 30px;
 
-     background: #eff04c;
+     background: #FFD936;
      cursor: pointer;
 
      transition: background 0.2s ease;
@@ -237,7 +253,7 @@
      justify-content: center;
 
      border-radius: 50%;
-     background: #164e74;
+     background: #171332;
      color: #ffffff;
 
      transition: transform 0.2s ease;
@@ -269,8 +285,8 @@
      flex-shrink: 0;
 
      border-radius: 50%;
-     background: #f4edda;
-     color: #164e74;
+     background: #FFD936;
+     color: #171332;
 
      font-size: 15px;
      font-weight: 800;
@@ -304,7 +320,7 @@
      margin-left: auto;
 
      border: none;
-     border-radius: 7px;
+     border-radius: 12px;
 
      background: transparent;
      color: var(--gad-sidebar-muted);
@@ -313,8 +329,8 @@
 }
 
 .gad-admin-logout:hover {
-     background: rgba(255, 255, 255, 0.12);
-     color: white;
+     background: var(--gad-sidebar-hover);
+     color: var(--gad-sidebar-text);
 }
 
 /* MOBILE TOGGLE */
@@ -356,10 +372,10 @@
           justify-content: center;
 
           border: none;
-          border-radius: 8px;
+          border-radius: 14px;
 
-          background: #eff04c;
-          color: #10100e;
+          background: #FFD936;
+          color: #171332;
 
           cursor: pointer;
      }

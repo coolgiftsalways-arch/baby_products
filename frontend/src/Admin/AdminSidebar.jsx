@@ -13,6 +13,7 @@ import {
   Menu,
   X,
   LogOut,
+  Baby,
 } from "lucide-react";
 
 import { adminFetch, logout } from "./api";
@@ -124,9 +125,9 @@ const AdminSidebar = () => {
 
         <div className="gad-admin-brand">
           <div className="gad-admin-logo">
-            BabyGadget<span>e</span>
-            <sup>®</sup>
-          </div>
+          <span className="gad-admin-logo-icon"><Baby size={26} strokeWidth={2.2} /></span>
+          <span className="gad-admin-logo-name">BabyGadgete</span>
+        </div>
 
           <p>ADMIN PANEL</p>
         </div>

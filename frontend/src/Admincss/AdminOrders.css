@@ -6,8 +6,8 @@
      width: 100%;
      max-width: 1600px;
      margin: 0 auto;
-     color: var(--gad-admin-text, #10100e);
-     font-family: "Space Grotesk", sans-serif;
+     color: var(--gad-admin-text, #171332);
+     font-family: "DM Sans", sans-serif;
 }
 
 .gad-orders-page *,
@@ -25,7 +25,7 @@
 }
 
 .gad-orders-eyebrow {
-     color: var(--gad-admin-muted, #77766e);
+     color: var(--gad-admin-muted, #77717C);
      font-size: 10px;
      font-weight: 700;
      letter-spacing: 1.7px;
@@ -34,22 +34,22 @@
 .gad-orders-header h1 {
      margin: 7px 0 5px;
      color: var(--gad-admin-text);
-     font-family: "Anton", sans-serif;
+     font-family: "Nunito", sans-serif;
      font-size: clamp(39px, 4vw, 54px);
-     font-weight: 400;
+     font-weight: 900;
      line-height: 1;
 }
 
 .gad-orders-header h1 span,
 .gad-orders-panel-heading h2 span,
 .gad-order-drawer-header h2 span {
-     color: #164e74;
+     color: #E85D75;
 }
 
 :root[data-admin-theme="dark"] .gad-orders-header h1 span,
 :root[data-admin-theme="dark"] .gad-orders-panel-heading h2 span,
 :root[data-admin-theme="dark"] .gad-order-drawer-header h2 span {
-     color: #eff04c;
+     color: #FFD936;
 }
 
 .gad-orders-header p,
@@ -67,9 +67,9 @@
      gap: 9px;
      padding: 0 14px;
      border: 0;
-     border-radius: 8px;
-     background: #164e74;
-     color: #fff;
+     border-radius: 14px;
+     background: #FFD936;
+     color: #171332;
      font-family: inherit;
      font-size: 10px;
      font-weight: 800;
@@ -78,8 +78,8 @@
 }
 
 .gad-orders-export:hover {
-     background: #eff04c;
-     color: #10100e;
+     background: #F8CA18;
+     color: #171332;
 }
 
 /* SUMMARY CARDS */
@@ -95,7 +95,7 @@
      min-width: 0;
      padding: 15px;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 12px;
+     border-radius: 20px;
      background: var(--gad-admin-panel);
 }
 
@@ -105,14 +105,14 @@
      display: grid;
      place-items: center;
      margin-bottom: 11px;
-     border-radius: 9px;
-     background: rgba(22, 78, 116, .1);
-     color: #164e74;
+     border-radius: 14px;
+     background: rgba(23, 19, 50, .1);
+     color: #171332;
 }
 
 :root[data-admin-theme="dark"] .gad-orders-stat-icon {
-     background: rgba(239, 240, 76, .12);
-     color: #eff04c;
+     background: rgba(255, 217, 54, .12);
+     color: #FFD936;
 }
 
 .gad-orders-stat-icon.pending {
@@ -129,7 +129,7 @@
 }
 
 .gad-orders-stat-icon.delivered {
-     color: #3e9d69;
+     color: #27AE60;
 }
 
 .gad-orders-stat-icon.revenue {
@@ -148,9 +148,9 @@
      display: block;
      margin-top: 5px;
      color: var(--gad-admin-text);
-     font-family: "Anton", sans-serif;
+     font-family: "Nunito", sans-serif;
      font-size: 27px;
-     font-weight: 400;
+     font-weight: 900;
 }
 
 .gad-orders-stat em {
@@ -165,7 +165,7 @@
 .gad-orders-panel {
      overflow: hidden;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 13px;
+     border-radius: 20px;
      background: var(--gad-admin-panel);
 }
 
@@ -181,15 +181,15 @@
 .gad-order-drawer-header h2 {
      margin: 5px 0 0;
      color: var(--gad-admin-text);
-     font-family: "Anton", sans-serif;
+     font-family: "Nunito", sans-serif;
      font-size: 27px;
-     font-weight: 400;
+     font-weight: 900;
 }
 
 .gad-orders-record-count {
      padding: 7px 9px;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 6px;
+     border-radius: 12px;
      color: var(--gad-admin-muted);
      font-size: 9px;
      font-weight: 800;
@@ -213,7 +213,7 @@
      gap: 8px;
      padding: 0 11px;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 8px;
+     border-radius: 14px;
      background: var(--gad-admin-page);
      color: var(--gad-admin-muted);
 }
@@ -250,7 +250,7 @@
      gap: 6px;
      padding: 0 9px;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 8px;
+     border-radius: 14px;
      background: var(--gad-admin-page);
      color: var(--gad-admin-muted);
 }
@@ -320,7 +320,7 @@
 
 /* light striping so each order is easy to follow across the row */
 .gad-orders-table tbody tr:nth-child(even) {
-     background: rgba(22, 78, 116, .025);
+     background: rgba(23, 19, 50, .025);
 }
 
 :root[data-admin-theme="dark"] .gad-orders-table tbody tr:nth-child(even) {
@@ -328,7 +328,7 @@
 }
 
 .gad-orders-table tbody tr:hover {
-     background: rgba(22, 78, 116, .045);
+     background: rgba(23, 19, 50, .045);
 }
 
 :root[data-admin-theme="dark"] .gad-orders-table tbody tr:hover {
@@ -336,14 +336,14 @@
 }
 
 .gad-order-id-cell {
-     color: #164e74 !important;
+     color: #171332 !important;
      font-size: 12px !important;
      font-weight: 800;
      white-space: nowrap;
 }
 
 :root[data-admin-theme="dark"] .gad-order-id-cell {
-     color: #eff04c !important;
+     color: #FFD936 !important;
 }
 
 .gad-order-customer {
@@ -359,8 +359,8 @@
      flex: 0 0 auto;
      display: grid;
      place-items: center;
-     border-radius: 10px;
-     background: #164e74;
+     border-radius: 16px;
+     background: #171332;
      color: #fff;
      font-size: 12px;
      font-weight: 800;
@@ -435,7 +435,7 @@
 
 .gad-order-payment.online {
      background: rgba(62, 157, 105, .12);
-     color: #3e9d69;
+     color: #27AE60;
 }
 
 .gad-order-payment.cod {
@@ -460,12 +460,12 @@
 
 .gad-order-status-pill.delivered {
      background: rgba(62, 157, 105, .13);
-     color: #3e9d69;
+     color: #27AE60;
 }
 
 .gad-order-status-pill.cancelled {
-     background: rgba(205, 75, 69, .12);
-     color: #cd4b45;
+     background: rgba(232, 93, 117, .12);
+     color: #E85D75;
 }
 
 .gad-order-view-button {
@@ -474,15 +474,15 @@
      display: grid;
      place-items: center;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 7px;
+     border-radius: 12px;
      background: transparent;
      color: var(--gad-admin-muted);
      cursor: pointer;
 }
 
 .gad-order-view-button:hover {
-     border-color: #164e74;
-     background: #164e74;
+     border-color: #171332;
+     background: #171332;
      color: white;
 }
 
@@ -565,7 +565,7 @@
      display: grid;
      place-items: center;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 8px;
+     border-radius: 14px;
      background: transparent;
      color: var(--gad-admin-text);
      cursor: pointer;
@@ -618,11 +618,11 @@
 
 .gad-order-detail-section p svg {
      flex: 0 0 15px;
-     color: #164e74;
+     color: #171332;
 }
 
 :root[data-admin-theme="dark"] .gad-order-detail-section p svg {
-     color: #eff04c;
+     color: #FFD936;
 }
 
 .gad-order-item-list {
@@ -637,14 +637,14 @@
      gap: 10px;
      padding: 9px;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 9px;
+     border-radius: 14px;
 }
 
 .gad-order-item img {
      width: 55px;
      height: 55px;
      flex: 0 0 55px;
-     border-radius: 7px;
+     border-radius: 12px;
      object-fit: cover;
      background: var(--gad-admin-page);
 }
@@ -694,7 +694,7 @@
 .gad-order-total-breakdown {
      padding: 12px 14px;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 9px;
+     border-radius: 14px;
      background: var(--gad-admin-page);
 }
 
@@ -707,9 +707,9 @@
 }
 
 .gad-order-total-breakdown .grand-total strong {
-     font-family: "Anton", sans-serif;
+     font-family: "Nunito", sans-serif;
      font-size: 22px;
-     font-weight: 400;
+     font-weight: 900;
 }
 
 .gad-order-update-section {
@@ -730,7 +730,7 @@
      height: 42px;
      padding: 0 11px;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 8px;
+     border-radius: 14px;
      outline: 0;
      background: var(--gad-admin-page);
      color: var(--gad-admin-text);
@@ -838,7 +838,7 @@
 
 .gad-order-chip {
      padding: 3px 7px;
-     border-radius: 5px;
+     border-radius: 12px;
      font-size: 10px;
      font-weight: 700;
      letter-spacing: .06em;
@@ -857,7 +857,7 @@
 
 .gad-order-chip.ok {
      background: rgba(62, 157, 105, .14);
-     color: #2f8a57;
+     color: #1f9152;
 }
 
 .gad-order-chip.muted {
@@ -872,7 +872,7 @@
      padding: 12px 14px;
      background: rgba(214, 120, 20, .12);
      border: 1px solid rgba(214, 120, 20, .35);
-     border-radius: 10px;
+     border-radius: 16px;
      color: inherit;
      font-size: 13px;
      line-height: 1.5;
@@ -897,7 +897,7 @@
      display: flex;
      align-items: center;
      gap: 8px;
-     color: #2f8a57;
+     color: #1f9152;
      font-weight: 600;
 }
 
@@ -909,7 +909,7 @@
      padding: 4px 8px;
      background: transparent;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 6px;
+     border-radius: 12px;
      color: inherit;
      font-size: 11px;
      font-weight: 700;
@@ -937,13 +937,13 @@
      padding: 0 10px;
      background: transparent;
      border: 1px solid currentColor;
-     border-radius: 8px;
+     border-radius: 14px;
      color: inherit;
      font-size: 15px;
 }
 
 .gad-order-edit-form select option {
-     color: #10100e;
+     color: #171332;
 }
 
 .gad-order-edit-row {
@@ -1013,7 +1013,7 @@
                "payment  view";
           gap: 10px 12px;
           padding: 16px;
-          border-radius: 14px;
+          border-radius: 20px;
      }
 
      .gad-orders-table tbody tr:nth-child(even) {
@@ -1059,7 +1059,7 @@
           max-width: none;
           padding: 10px 12px !important;
           background: var(--gad-admin-page);
-          border-radius: 10px;
+          border-radius: 16px;
      }
 
      .gad-orders-table tbody td.gad-order-date-cell {
@@ -1107,7 +1107,7 @@
      margin: 10px 0 4px;
      padding: 12px;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 10px;
+     border-radius: 16px;
 }
 
 .gad-ship-courier .gad-orders-note {
@@ -1129,13 +1129,13 @@
      padding: 0 10px;
      background: transparent;
      border: 1px solid currentColor;
-     border-radius: 8px;
+     border-radius: 14px;
      color: inherit;
      font-size: 14px;
 }
 
 .gad-ship-courier select option {
-     color: #10100e;
+     color: #171332;
 }
 
 .gad-ship-waiting {
@@ -1145,13 +1145,13 @@
      padding: 12px 14px;
      background: rgba(62, 157, 105, .1);
      border: 1px solid rgba(62, 157, 105, .35);
-     border-radius: 10px;
+     border-radius: 16px;
      font-size: 13px;
      line-height: 1.5;
 }
 
 .gad-ship-waiting strong {
-     color: #2f8a57;
+     color: #1f9152;
 }
 
 /* Parcel (weight + box) in the Shipway section */
@@ -1161,7 +1161,7 @@
      margin: 8px 0 4px;
      padding: 12px;
      border: 1px dashed var(--gad-admin-line);
-     border-radius: 10px;
+     border-radius: 16px;
 }
 
 .gad-ship-parcel-head {
@@ -1200,7 +1200,7 @@
      padding: 0 8px;
      background: transparent;
      border: 1px solid currentColor;
-     border-radius: 8px;
+     border-radius: 14px;
      color: var(--gad-admin-text);
      font-size: 14px;
 }

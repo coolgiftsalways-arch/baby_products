@@ -5,8 +5,8 @@
      width: 100%;
      max-width: 1600px;
      margin: 0 auto;
-     color: var(--gad-admin-text, #10100e);
-     font-family: "Space Grotesk", sans-serif;
+     color: var(--gad-admin-text, #171332);
+     font-family: "DM Sans", sans-serif;
 }
 
 .gad-products-page *,
@@ -24,7 +24,7 @@
 }
 
 .gad-products-eyebrow {
-     color: var(--gad-admin-muted, #77766e);
+     color: var(--gad-admin-muted, #77717C);
      font-size: 10px;
      font-weight: 700;
      letter-spacing: 1.7px;
@@ -33,22 +33,22 @@
 .gad-products-header h1 {
      margin: 7px 0 5px;
      color: var(--gad-admin-text);
-     font-family: "Anton", sans-serif;
+     font-family: "Nunito", sans-serif;
      font-size: clamp(39px, 4vw, 54px);
-     font-weight: 400;
+     font-weight: 900;
      line-height: 1;
 }
 
 .gad-products-header h1 span,
 .gad-products-panel-heading h2 span,
 .gad-product-modal-header h2 span {
-     color: #164e74;
+     color: #E85D75;
 }
 
 :root[data-admin-theme="dark"] .gad-products-header h1 span,
 :root[data-admin-theme="dark"] .gad-products-panel-heading h2 span,
 :root[data-admin-theme="dark"] .gad-product-modal-header h2 span {
-     color: #eff04c;
+     color: #FFD936;
 }
 
 .gad-products-header p,
@@ -72,7 +72,7 @@
      gap: 8px;
      padding: 0 13px;
      border: 0;
-     border-radius: 8px;
+     border-radius: 14px;
      font-family: inherit;
      font-size: 9px;
      font-weight: 800;
@@ -87,13 +87,13 @@
 }
 
 .gad-products-add {
-     background: #164e74;
-     color: #fff;
+     background: #FFD936;
+     color: #171332;
 }
 
 .gad-products-add:hover {
-     background: #eff04c;
-     color: #10100e;
+     background: #F8CA18;
+     color: #171332;
 }
 
 /* SUMMARY */
@@ -108,7 +108,7 @@
      min-width: 0;
      padding: 15px;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 12px;
+     border-radius: 20px;
      background: var(--gad-admin-panel);
 }
 
@@ -118,14 +118,14 @@
      display: grid;
      place-items: center;
      margin-bottom: 11px;
-     border-radius: 9px;
-     background: rgba(22, 78, 116, .1);
-     color: #164e74;
+     border-radius: 14px;
+     background: rgba(23, 19, 50, .1);
+     color: #171332;
 }
 
 :root[data-admin-theme="dark"] .gad-product-stat-icon {
-     background: rgba(239, 240, 76, .12);
-     color: #eff04c;
+     background: rgba(255, 217, 54, .12);
+     color: #FFD936;
 }
 
 .gad-product-stat-icon.warning {
@@ -134,8 +134,8 @@
 }
 
 .gad-product-stat-icon.danger {
-     color: #cd4b45;
-     background: rgba(205, 75, 69, .12);
+     color: #E85D75;
+     background: rgba(232, 93, 117, .12);
 }
 
 .gad-product-stat-card small {
@@ -150,9 +150,9 @@
      display: block;
      margin-top: 5px;
      color: var(--gad-admin-text);
-     font-family: "Anton", sans-serif;
+     font-family: "Nunito", sans-serif;
      font-size: 27px;
-     font-weight: 400;
+     font-weight: 900;
 }
 
 .gad-product-stat-card em {
@@ -167,7 +167,7 @@
 .gad-products-panel {
      overflow: hidden;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 13px;
+     border-radius: 20px;
      background: var(--gad-admin-panel);
 }
 
@@ -183,9 +183,9 @@
 .gad-product-modal-header h2 {
      margin: 5px 0 0;
      color: var(--gad-admin-text);
-     font-family: "Anton", sans-serif;
+     font-family: "Nunito", sans-serif;
      font-size: 27px;
-     font-weight: 400;
+     font-weight: 900;
 }
 
 .gad-products-inventory-value {
@@ -204,9 +204,9 @@
      display: block;
      margin-top: 4px;
      color: var(--gad-admin-text);
-     font-family: "Anton", sans-serif;
+     font-family: "Nunito", sans-serif;
      font-size: 23px;
-     font-weight: 400;
+     font-weight: 900;
 }
 
 .gad-products-toolbar {
@@ -225,7 +225,7 @@
      gap: 8px;
      padding: 0 11px;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 8px;
+     border-radius: 14px;
      background: var(--gad-admin-page);
      color: var(--gad-admin-muted);
 }
@@ -261,7 +261,7 @@
      gap: 6px;
      padding: 0 9px;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 8px;
+     border-radius: 14px;
      background: var(--gad-admin-page);
      color: var(--gad-admin-muted);
 }
@@ -323,7 +323,7 @@
 }
 
 .gad-products-table tbody tr:hover {
-     background: rgba(22, 78, 116, .04);
+     background: rgba(23, 19, 50, .04);
 }
 
 :root[data-admin-theme="dark"] .gad-products-table tbody tr:hover {
@@ -341,7 +341,7 @@
      width: 46px;
      height: 46px;
      flex: 0 0 46px;
-     border-radius: 8px;
+     border-radius: 14px;
      object-fit: cover;
      background: var(--gad-admin-page);
 }
@@ -384,7 +384,7 @@
      padding: 5px 8px;
      border-radius: 30px;
      background: rgba(62, 157, 105, .12);
-     color: #3e9d69;
+     color: #27AE60;
      font-size: 9px;
      font-weight: 700;
      white-space: nowrap;
@@ -396,8 +396,8 @@
 }
 
 .gad-product-stock.empty {
-     background: rgba(205, 75, 69, .12);
-     color: #cd4b45;
+     background: rgba(232, 93, 117, .12);
+     color: #E85D75;
 }
 
 .gad-product-status {
@@ -405,15 +405,15 @@
      padding: 5px 8px;
      border-radius: 30px;
      background: rgba(62, 157, 105, .12);
-     color: #3e9d69;
+     color: #27AE60;
      font-size: 9px;
      font-weight: 700;
      white-space: nowrap;
 }
 
 .gad-product-status.out-of-stock {
-     background: rgba(205, 75, 69, .12);
-     color: #cd4b45;
+     background: rgba(232, 93, 117, .12);
+     color: #E85D75;
 }
 
 .gad-product-status.draft {
@@ -432,21 +432,21 @@
      display: grid;
      place-items: center;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 7px;
+     border-radius: 12px;
      background: transparent;
      color: var(--gad-admin-muted);
      cursor: pointer;
 }
 
 .gad-product-actions button:hover {
-     border-color: #164e74;
-     background: #164e74;
+     border-color: #171332;
+     background: #171332;
      color: #fff;
 }
 
 .gad-product-actions button.delete:hover {
-     border-color: #cd4b45;
-     background: #cd4b45;
+     border-color: #E85D75;
+     background: #E85D75;
 }
 
 .gad-products-empty {
@@ -500,7 +500,7 @@
      overflow-y: auto;
      padding: 22px;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 15px;
+     border-radius: 22px;
      background: var(--gad-admin-panel);
      color: var(--gad-admin-text);
      box-shadow: 0 20px 65px rgba(0, 0, 0, .2);
@@ -520,7 +520,7 @@
      display: grid;
      place-items: center;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 8px;
+     border-radius: 14px;
      background: transparent;
      color: var(--gad-admin-text);
      cursor: pointer;
@@ -573,7 +573,7 @@
      overflow: hidden;
      padding: 10px;
      border: 1px dashed var(--gad-admin-line);
-     border-radius: 10px;
+     border-radius: 16px;
      background: var(--gad-admin-page);
      color: var(--gad-admin-muted);
      cursor: pointer;
@@ -582,7 +582,7 @@
 .gad-product-image-picker img {
      width: 100%;
      height: 165px;
-     border-radius: 7px;
+     border-radius: 12px;
      object-fit: contain;
 }
 
@@ -598,7 +598,7 @@
 .gad-product-remove-image {
      border: 0;
      background: transparent;
-     color: #cd4b45;
+     color: #E85D75;
      font-family: inherit;
      font-size: 9px;
      font-weight: 800;
@@ -615,7 +615,7 @@
      min-height: 39px;
      padding: 9px 10px;
      border: 1px solid var(--gad-admin-line);
-     border-radius: 7px;
+     border-radius: 12px;
      outline: 0;
      background: var(--gad-admin-page);
      color: var(--gad-admin-text);
@@ -634,12 +634,12 @@
 .gad-product-form-grid.three input:focus,
 .gad-product-form-grid.four input:focus,
 .gad-product-status-field select:focus {
-     border-color: #164e74;
+     border-color: #171332;
 }
 
 .gad-product-form-error {
      margin: 0;
-     color: #cd4b45;
+     color: #E85D75;
      font-size: 10px;
 }
 
@@ -658,7 +658,7 @@
      justify-content: center;
      gap: 7px;
      padding: 0 14px;
-     border-radius: 7px;
+     border-radius: 12px;
      font-family: inherit;
      font-size: 9px;
      font-weight: 800;
@@ -674,13 +674,13 @@
 
 .gad-product-form-actions .primary {
      border: 0;
-     background: #164e74;
-     color: #fff;
+     background: #FFD936;
+     color: #171332;
 }
 
 .gad-product-form-actions .primary:hover {
-     background: #eff04c;
-     color: #10100e;
+     background: #F8CA18;
+     color: #171332;
 }
 
 .gad-product-view-modal {
@@ -690,7 +690,7 @@
      grid-template-columns: 1fr 1fr;
      gap: 20px;
      padding: 22px;
-     border-radius: 14px;
+     border-radius: 20px;
      background: var(--gad-admin-panel);
      color: var(--gad-admin-text);
 }
@@ -705,7 +705,7 @@
 .gad-product-view-modal>img {
      width: 100%;
      height: 260px;
-     border-radius: 10px;
+     border-radius: 16px;
      object-fit: cover;
      background: var(--gad-admin-page);
 }
@@ -717,9 +717,9 @@
 
 .gad-product-view-copy h2 {
      margin: 8px 0;
-     font-family: "Anton", sans-serif;
+     font-family: "Nunito", sans-serif;
      font-size: 29px;
-     font-weight: 400;
+     font-weight: 900;
 }
 
 .gad-product-view-copy p {
@@ -731,9 +731,9 @@
 .gad-product-view-copy>strong {
      display: inline-block;
      margin: 8px 8px 0 0;
-     font-family: "Anton", sans-serif;
+     font-family: "Nunito", sans-serif;
      font-size: 25px;
-     font-weight: 400;
+     font-weight: 900;
 }
 
 .gad-product-view-copy>del {
@@ -761,8 +761,8 @@
      gap: 7px;
      padding: 0 12px;
      border: 0;
-     border-radius: 7px;
-     background: #164e74;
+     border-radius: 12px;
+     background: #171332;
      color: #fff;
      font-family: inherit;
      font-size: 9px;
@@ -888,8 +888,8 @@
      gap: 12px;
      margin-top: 6px;
      padding: 14px;
-     border: 1px dashed var(--gad-admin-line, rgba(16, 16, 14, .2));
-     border-radius: 12px;
+     border: 1px dashed var(--gad-admin-line, rgba(23, 19, 50, .2));
+     border-radius: 20px;
 }
 
 .gad-product-shipping-head {
@@ -905,7 +905,7 @@
 .gad-product-shipping-head span,
 .gad-product-shipping-hint {
      margin: 0;
-     color: var(--gad-admin-muted, #77766e);
+     color: var(--gad-admin-muted, #77717C);
      font-size: 12px;
 }
 
@@ -942,7 +942,7 @@
      height: 36px;
      padding: 0;
      border: 0;
-     border-radius: 8px;
+     border-radius: 14px;
      background: transparent;
      color: var(--gad-admin-muted);
      cursor: grab;
@@ -970,7 +970,7 @@
      flex: 0 0 auto;
      padding: 0 4px;
      border: 1px solid var(--gad-admin-line, #ccc);
-     border-radius: 8px;
+     border-radius: 14px;
      background: transparent;
      color: inherit;
      font-weight: 700;
@@ -985,7 +985,7 @@
 }
 
 .gad-product-row-dragging {
-     background: var(--gad-admin-card, #fffaf0);
+     background: var(--gad-admin-card, #FFFFFF);
      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
-     outline: 2px solid var(--gad-admin-blue, #164e74);
+     outline: 2px solid var(--gad-admin-blue, #171332);
 }

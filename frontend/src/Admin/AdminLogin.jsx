@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { LockKeyhole, ArrowUpRight } from "lucide-react";
+import { LockKeyhole, ArrowUpRight, Baby } from "lucide-react";
 import { adminFetch, getToken, setToken } from "./api";
 import useAdminBody from "./useAdminBody";
 import "../Admincss/AdminLogin.css";
@@ -33,12 +33,12 @@ const AdminLogin = () => {
     <main className="gad-login-page">
       <form className="gad-login-card" onSubmit={submit}>
         <div className="gad-login-logo">
-          BabyGadget<span>e</span>
-          <sup>®</sup>
+          <span className="gad-admin-logo-icon"><Baby size={26} strokeWidth={2.2} /></span>
+          <span className="gad-admin-logo-name">BabyGadgete</span>
         </div>
         <span className="gad-login-eyebrow">ADMIN PANEL</span>
         <h1>
-          SIGN IN<span>.</span>
+          Sign in<span>.</span>
         </h1>
 
         <label>

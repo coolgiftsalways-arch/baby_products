@@ -344,7 +344,7 @@ const AdminProducts = () => {
       <header className="gad-products-header">
         <div>
           <span className="gad-products-eyebrow">BABYGADGETE / CATALOGUE CONTROL</span>
-          <h1>PRODUCTS<span>.</span></h1>
+          <h1>Products<span>.</span></h1>
           <p>Add products, manage pricing, update images and keep stock in check.</p>
         </div>
         <div className="gad-products-header-actions">
@@ -388,7 +388,7 @@ const AdminProducts = () => {
         <div className="gad-products-panel-heading">
           <div>
             <span className="gad-products-eyebrow">YOUR INVENTORY</span>
-            <h2>ALL <span>PRODUCTS.</span></h2>
+            <h2>All <span>products.</span></h2>
             <p>Manage every item available in your BabyGadgete store.</p>
           </div>
           <div className="gad-products-inventory-value">
@@ -546,7 +546,7 @@ const AdminProducts = () => {
               <header className="gad-product-modal-header">
                 <div>
                   <span className="gad-products-eyebrow">{editingId ? "UPDATE CATALOGUE ITEM" : "NEW CATALOGUE ITEM"}</span>
-                  <h2>{editingId ? "EDIT PRODUCT" : "ADD PRODUCT"}<span>.</span></h2>
+                  <h2>{editingId ? "Edit product" : "Add product"}<span>.</span></h2>
                 </div>
                 <button type="button" onClick={() => setModalOpen(false)} aria-label="Close"><X size={20} /></button>
               </header>
@@ -584,7 +584,7 @@ const AdminProducts = () => {
                   </div>
 
                   <div className="gad-product-fields">
-                    <label>PRODUCT NAME *<input name="name" value={form.name} onChange={updateField} placeholder="e.g. Air Pods Pro" /></label>
+                    <label>PRODUCT NAME *<input name="name" value={form.name} onChange={updateField} placeholder="e.g. Bottle Warmer (Fast & Safe)" /></label>
                     <label>SKU<input name="sku" value={form.sku} onChange={updateField} placeholder="Leave empty to auto-generate" /></label>
                     <label>
                       CATEGORY
@@ -592,19 +592,19 @@ const AdminProducts = () => {
                         {categories.map((category) => <option key={category}>{category}</option>)}
                       </select>
                     </label>
-                    <label>TAGLINE<input name="label" value={form.label} onChange={updateField} placeholder="e.g. SOUND WITHOUT LIMITS" /></label>
+                    <label>TAGLINE<input name="label" value={form.label} onChange={updateField} placeholder="e.g. WARM IN MINUTES" /></label>
                     <label>DESCRIPTION<textarea name="description" value={form.description} onChange={updateField} placeholder="First line is used as the short description" rows="3" /></label>
                   </div>
                 </div>
 
                 <div className="gad-product-form-grid three">
-                  <label>SELLING PRICE (₹) *<input type="number" min="0" step="1" name="price" value={form.price} onChange={updateField} placeholder="3499" /></label>
-                  <label>COMPARE AT PRICE (₹)<input type="number" min="0" step="1" name="compareAtPrice" value={form.compareAtPrice} onChange={updateField} placeholder="4999" /></label>
+                  <label>SELLING PRICE (₹) *<input type="number" min="0" step="1" name="price" value={form.price} onChange={updateField} placeholder="2299" /></label>
+                  <label>COMPARE AT PRICE (₹)<input type="number" min="0" step="1" name="compareAtPrice" value={form.compareAtPrice} onChange={updateField} placeholder="2999" /></label>
                   <label>STOCK QUANTITY *<input type="number" min="0" step="1" name="stock" value={form.stock} onChange={updateField} placeholder="25" /></label>
                 </div>
 
                 <div className="gad-product-form-grid three">
-                  <label>COLOURS<input name="colors" value={form.colors} onChange={updateField} placeholder="Black, White, Blue" /></label>
+                  <label>COLOURS<input name="colors" value={form.colors} onChange={updateField} placeholder="Pink, Blue, White" /></label>
                   <label>FEATURES (one per line)<textarea name="features" value={form.features} onChange={updateField} rows="2" /></label>
                   <label>
                     POSITION (SR NO)

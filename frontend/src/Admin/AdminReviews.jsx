@@ -139,7 +139,7 @@ const AdminReviews = () => {
       <header className="gad-products-header">
         <div>
           <span className="gad-products-eyebrow">BABYGADGETE / TRUST</span>
-          <h1>REVIEWS<span>.</span></h1>
+          <h1>Reviews<span>.</span></h1>
           <p>Approve reviews from your product pages, or add ones customers send you on WhatsApp.</p>
         </div>
         <div className="gad-products-header-actions">
@@ -245,7 +245,7 @@ const AdminReviews = () => {
             <header className="gad-product-modal-header">
               <div>
                 <span className="gad-products-eyebrow">{editingId ? "CHANGE WHAT SHOWS ON THE SITE" : "FROM WHATSAPP, INSTAGRAM OR A CALL"}</span>
-                <h2>{editingId ? "EDIT REVIEW" : "ADD REVIEW"}<span>.</span></h2>
+                <h2>{editingId ? "Edit review" : "Add review"}<span>.</span></h2>
               </div>
               <button type="button" onClick={() => setModalOpen(false)} aria-label="Close"><X size={20} /></button>
             </header>

@@ -132,7 +132,7 @@ const AdminCoupons = () => {
       <header className="gad-products-header">
         <div>
           <span className="gad-products-eyebrow">BABYGADGETE / PROMOTIONS</span>
-          <h1>COUPONS<span>.</span></h1>
+          <h1>Coupons<span>.</span></h1>
           <p>Create discount codes your customers can use at checkout.</p>
         </div>
         <div className="gad-products-header-actions">
@@ -238,7 +238,7 @@ const AdminCoupons = () => {
             <header className="gad-product-modal-header">
               <div>
                 <span className="gad-products-eyebrow">{editingId ? "UPDATE COUPON" : "NEW COUPON"}</span>
-                <h2>{editingId ? "EDIT COUPON" : "ADD COUPON"}<span>.</span></h2>
+                <h2>{editingId ? "Edit coupon" : "Add coupon"}<span>.</span></h2>
               </div>
               <button type="button" onClick={() => setModalOpen(false)} aria-label="Close"><X size={20} /></button>
             </header>

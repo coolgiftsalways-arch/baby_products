@@ -14,6 +14,7 @@ import {
   ExternalLink,
   AlertTriangle,
   Banknote,
+  Baby,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -123,7 +124,7 @@ const AdminDashboard = () => {
         <div className="gad-dashboard-title">
           <span className="gad-dashboard-eyebrow">BABYGADGETE / CONTROL CENTRE</span>
           <h1>
-            DASHBOARD<span>.</span>
+            Dashboard<span>.</span>
           </h1>
           <p>Here’s what’s happening with your store.</p>
         </div>
@@ -226,8 +227,8 @@ const AdminDashboard = () => {
             {stats?.unreadMessages ? ` · ${stats.unreadMessages} unread customer message(s)` : ""}
           </p>
         </div>
-        <div className="gad-welcome-mark">
-          B<span>G</span>
+        <div className="gad-welcome-mark" aria-hidden="true">
+          <Baby size={110} strokeWidth={1.6} />
         </div>
       </section>
 
@@ -298,8 +299,9 @@ const AdminDashboard = () => {
                     className="gad-chart-bar-empty"
                     style={{
                       height: `${Math.max(2, (day.sales / maxSales) * 100)}%`,
-                      background: day.sales ? "#eff04c" : undefined,
-                      border: day.sales ? "1px solid #10100e" : undefined,
+                      background: day.sales ? "#FFD936" : undefined,
+                      border: day.sales ? "1px solid #e8b943" : undefined,
+                      borderRadius: day.sales ? 10 : undefined,
                     }}
                   />
                   <span>{days > 7 ? day.date.slice(8) : day.label}</span>

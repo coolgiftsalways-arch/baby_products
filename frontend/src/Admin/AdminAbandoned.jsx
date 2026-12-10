@@ -158,7 +158,7 @@ const AdminAbandoned = () => {
       <header className="gad-products-header">
         <div>
           <span className="gad-products-eyebrow">BABYGADGETE / RECOVER SALES</span>
-          <h1>ABANDONED CARTS<span>.</span></h1>
+          <h1>Abandoned carts<span>.</span></h1>
           <p>
             People who reached checkout in the last 30 days but didn't order. Tap WhatsApp to review and send a friendly reminder,
             then mark them as contacted.
@@ -199,8 +199,8 @@ const AdminAbandoned = () => {
                 padding: "9px 14px",
                 borderRadius: 8,
                 border: "1px solid currentColor",
-                background: filter === key ? "#164e74" : "transparent",
-                color: filter === key ? "#fff" : "inherit",
+                background: filter === key ? "#FFD936" : "transparent",
+                color: filter === key ? "#171332" : "inherit",
                 fontFamily: "inherit",
                 fontSize: 12,
                 fontWeight: 700,
@@ -293,7 +293,7 @@ const AdminAbandoned = () => {
             <header className="gad-product-modal-header">
               <div>
                 <span className="gad-products-eyebrow">REVIEW BEFORE SENDING</span>
-                <h2>WHATSAPP REMINDER<span>.</span></h2>
+                <h2>WhatsApp reminder<span>.</span></h2>
               </div>
               <button type="button" onClick={() => setReview(null)} aria-label="Close"><X size={20} /></button>
             </header>

@@ -110,7 +110,7 @@ const AdminOrders = () => {
       <header className="gad-orders-header">
         <div>
           <span className="gad-orders-eyebrow">BABYGADGETE / SALES & FULFILMENT</span>
-          <h1>ORDERS<span>.</span></h1>
+          <h1>Orders<span>.</span></h1>
           <p>Every order, every detail — all in one place.</p>
         </div>
         <button type="button" className="gad-orders-export" onClick={exportOrders}>
@@ -133,7 +133,7 @@ const AdminOrders = () => {
         <div className="gad-orders-panel-heading">
           <div>
             <span className="gad-orders-eyebrow">ORDER MANAGEMENT</span>
-            <h2>ALL <span>ORDERS.</span></h2>
+            <h2>All <span>orders.</span></h2>
             <p>Search orders, review customer details and update fulfilment status.</p>
           </div>
           <span className="gad-orders-record-count">
