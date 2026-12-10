@@ -1,0 +1,219 @@
+import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  ChevronRight,
+  ShieldCheck,
+  HeartHandshake,
+  Truck,
+  RotateCcw,
+  Search,
+  FlaskConical,
+  PackageCheck,
+  Smile,
+} from "lucide-react";
+
+import "../Style/About.css";
+
+const stats = [
+  { value: "10,000+", label: "Happy Parents" },
+  { value: "50+", label: "Baby Gadgets" },
+  { value: "4.8★", label: "Average Rating" },
+  { value: "500+", label: "Cities Delivered" },
+];
+
+const values = [
+  {
+    icon: ShieldCheck,
+    title: "Safety First",
+    text: "Every gadget is BPA-free and made with baby-safe materials. If we wouldn't use it for our own child, we don't sell it.",
+    color: "pink",
+  },
+  {
+    icon: HeartHandshake,
+    title: "Parent Approved",
+    text: "We test each product with real families before it reaches our shop, so you only get what actually helps.",
+    color: "lavender",
+  },
+  {
+    icon: Truck,
+    title: "Pan India Delivery",
+    text: "Fast, carefully packed delivery to your doorstep, wherever you are in India.",
+    color: "blue",
+  },
+  {
+    icon: RotateCcw,
+    title: "7-Day Easy Returns",
+    text: "Not the right fit? Return it within 7 days, no stress and no long forms.",
+    color: "yellow",
+  },
+];
+
+const steps = [
+  {
+    icon: Search,
+    title: "We Research",
+    text: "We look for gadgets that solve real everyday problems for new parents.",
+  },
+  {
+    icon: FlaskConical,
+    title: "We Test",
+    text: "Each product is checked for safety, quality and ease of use.",
+  },
+  {
+    icon: PackageCheck,
+    title: "We Deliver",
+    text: "Approved products are packed with care and shipped to you quickly.",
+  },
+  {
+    icon: Smile,
+    title: "You Relax",
+    text: "Our friendly support team is here whenever you need help.",
+  },
+];
+
+const About = () => {
+  return (
+    <main className="about-page">
+      {/* BANNER */}
+      <section className="about-banner">
+        <div className="about-banner-inner">
+          <div className="about-banner-text">
+            <nav className="about-breadcrumb" aria-label="Breadcrumb">
+              <Link to="/">Home</Link>
+              <ChevronRight size={14} />
+              <span>About Us</span>
+            </nav>
+
+            <span className="about-pill">Our Story 💛</span>
+
+            <h1>
+              Making Parenting <span>Simpler, Safer</span> &amp; Happier
+            </h1>
+
+            <p>
+              BabyGadgete brings together smart, safe and easy-to-use baby
+              gadgets so that every parent can spend less time worrying and more
+              time enjoying the little moments.
+            </p>
+
+            <Link to="/shop" className="about-button">
+              Explore Our Gadgets <ArrowRight size={18} />
+            </Link>
+          </div>
+
+          <div className="about-banner-image">
+            <img src="/Hero/hero-baby.png" alt="Happy baby with baby gadgets" />
+          </div>
+        </div>
+      </section>
+
+      {/* STATS */}
+      <section className="about-stats">
+        {stats.map((stat) => (
+          <div className="about-stat" key={stat.label}>
+            <strong>{stat.value}</strong>
+            <span>{stat.label}</span>
+          </div>
+        ))}
+      </section>
+
+      {/* STORY */}
+      <section className="about-section about-story">
+        <div className="about-story-card">
+          <div className="about-story-emoji">👶🍼📹</div>
+          <p>“Built by parents, for parents.”</p>
+        </div>
+
+        <div className="about-story-text">
+          <h2>Why We Started</h2>
+          <span className="about-underline"></span>
+
+          <p>
+            As new parents, we spent sleepless nights searching for baby
+            products we could trust. Too many gadgets were confusing, unsafe or
+            simply didn't work.
+          </p>
+
+          <p>
+            So we started BabyGadgete, a one-stop shop where every product is
+            hand-picked, tested and explained in plain language. From baby
+            monitors to bottle warmers, we choose only what makes life easier
+            for you and safer for your little one.
+          </p>
+
+          <div className="about-mission">
+            <strong>Our Mission</strong>
+            <span>
+              To help every Indian family find safe, smart and affordable baby
+              essentials, all in one place.
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* VALUES */}
+      <section className="about-section">
+        <div className="about-heading">
+          <h2>What We Stand For</h2>
+          <span className="about-underline"></span>
+        </div>
+
+        <div className="about-values">
+          {values.map((value) => {
+            const Icon = value.icon;
+            return (
+              <div
+                className={`about-value-card value-${value.color}`}
+                key={value.title}
+              >
+                <div className="about-value-icon">
+                  <Icon size={26} />
+                </div>
+                <h3>{value.title}</h3>
+                <p>{value.text}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* HOW WE WORK */}
+      <section className="about-section">
+        <div className="about-heading">
+          <h2>How We Pick Every Product</h2>
+          <span className="about-underline"></span>
+        </div>
+
+        <div className="about-steps">
+          {steps.map((step, index) => {
+            const Icon = step.icon;
+            return (
+              <div className="about-step" key={step.title}>
+                <span className="about-step-number">0{index + 1}</span>
+                <div className="about-step-icon">
+                  <Icon size={24} />
+                </div>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* CALL TO ACTION */}
+      <section className="about-cta">
+        <div>
+          <h2>Ready to make parenting easier?</h2>
+          <p>Discover gadgets loved by thousands of parents across India.</p>
+        </div>
+
+        <Link to="/shop" className="about-button">
+          Shop Now <ArrowRight size={18} />
+        </Link>
+      </section>
+    </main>
+  );
+};
+
+export default About;

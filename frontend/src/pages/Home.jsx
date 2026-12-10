@@ -18,128 +18,8 @@ import {
 import Hero from "../components/Hero";
 import "../Style/Home.css";
 
-const categories = [
-  { name: "Baby Monitors", icon: "📹", color: "pink" },
-  { name: "Bottle Warmers", icon: "🍼", color: "peach" },
-  { name: "Sterilizers", icon: "🧴", color: "lavender" },
-  { name: "Nasal Aspirators", icon: "💧", color: "blue" },
-  { name: "Sleep Aids & Night Lights", icon: "🐰", color: "yellow" },
-  { name: "Baby Carriers", icon: "👶", color: "purple" },
-  { name: "Safety Gadgets", icon: "🛡️", color: "cream" },
-  { name: "Feeding Gadgets", icon: "🥤", color: "sky" },
-];
-
-const products = [
-  {
-    id: 1,
-    name: "WiFi Baby Monitor with HD Camera",
-    icon: "📹",
-    rating: 4.8,
-    reviews: "1,426",
-    price: 4999,
-    oldPrice: 6499,
-    discount: "23% OFF",
-    badge: "Bestseller",
-    badgeColor: "pink",
-    color: "pink",
-  },
-  {
-    id: 2,
-    name: "Bottle Warmer (Fast & Safe)",
-    icon: "🍼",
-    rating: 4.7,
-    reviews: "892",
-    price: 2299,
-    oldPrice: 2999,
-    discount: "30% OFF",
-    badge: "30% OFF",
-    badgeColor: "pink",
-    color: "peach",
-  },
-  {
-    id: 3,
-    name: "UV Baby Bottle Sterilizer",
-    icon: "🧴",
-    rating: 4.9,
-    reviews: "603",
-    price: 3999,
-    oldPrice: 4999,
-    discount: "20% OFF",
-    badge: "New",
-    badgeColor: "green",
-    color: "lavender",
-  },
-  {
-    id: 4,
-    name: "Baby Nasal Aspirator (Electric)",
-    icon: "💧",
-    rating: 4.6,
-    reviews: "370",
-    price: 1999,
-    oldPrice: 2499,
-    discount: "20% OFF",
-    badge: "Hot",
-    badgeColor: "orange",
-    color: "blue",
-  },
-  {
-    id: 5,
-    name: "Ergonomic Baby Carrier",
-    icon: "👶",
-    rating: 4.8,
-    reviews: "521",
-    price: 3499,
-    oldPrice: 4299,
-    discount: "19% OFF",
-    color: "purple",
-  },
-  {
-    id: 6,
-    name: "Baby Night Lamp (Rechargeable)",
-    icon: "🐰",
-    rating: 4.7,
-    reviews: "718",
-    price: 1299,
-    oldPrice: 1799,
-    discount: "28% OFF",
-    color: "yellow",
-  },
-  {
-    id: 7,
-    name: "Baby Feeding Cup (Leak Proof)",
-    icon: "🥤",
-    rating: 4.6,
-    reviews: "428",
-    price: 799,
-    oldPrice: 1099,
-    discount: "27% OFF",
-    color: "sky",
-  },
-  {
-    id: 8,
-    name: "Electric Steam Sterilizer (Multi Bottle)",
-    icon: "🍼",
-    rating: 4.8,
-    reviews: "312",
-    price: 3199,
-    oldPrice: 3999,
-    discount: "20% OFF",
-    color: "peach",
-  },
-  {
-    id: 9,
-    name: "Baby Safety Monitor (Door & Motion)",
-    icon: "🛡️",
-    rating: 4.5,
-    reviews: "267",
-    price: 1499,
-    oldPrice: 1999,
-    discount: "25% OFF",
-    color: "cream",
-  },
-];
-
-const formatPrice = (price) => `₹${price.toLocaleString("en-IN")}`;
+import { categories, products, formatPrice } from "../data/products";
+import { addToCart } from "../utils/cart";
 
 const Home = () => {
   const navigate = useNavigate();
@@ -155,26 +35,9 @@ const Home = () => {
     );
   };
 
-  const addToCart = (product) => {
-    const existingCart = JSON.parse(
-      localStorage.getItem("babyGadgeteCart") || "[]",
-    );
-
-    const existingProduct = existingCart.find((item) => item.id === product.id);
-
-    let updatedCart;
-
-    if (existingProduct) {
-      updatedCart = existingCart.map((item) =>
-        item.id === product.id
-          ? { ...item, quantity: item.quantity + 1 }
-          : item,
-      );
-    } else {
-      updatedCart = [...existingCart, { ...product, quantity: 1 }];
-    }
-
-    localStorage.setItem("babyGadgeteCart", JSON.stringify(updatedCart));
+  // Adds to cart, plays the navbar animation, and shows "Added" on the button
+  const handleAddToCart = (product, sourceElement) => {
+    addToCart(product, 1, sourceElement);
 
     setAddedProducts((previous) =>
       previous.includes(product.id) ? previous : [...previous, product.id],
@@ -290,12 +153,24 @@ const Home = () => {
                   />
                 </button>
 
-                <div className="product-emoji">{product.icon}</div>
+                {/* CLICK IMAGE -> PRODUCT PAGE */}
+                <Link
+                  to={`/product/${product.id}`}
+                  className="product-emoji product-link"
+                  aria-label={product.name}
+                >
+                  {product.icon}
+                </Link>
               </div>
 
               {/* PRODUCT INFORMATION */}
               <div className="product-info">
-                <h3>{product.name}</h3>
+                {/* CLICK NAME -> PRODUCT PAGE */}
+                <h3>
+                  <Link to={`/product/${product.id}`} className="product-link">
+                    {product.name}
+                  </Link>
+                </h3>
 
                 <div className="product-rating">
                   <Star size={16} fill="#FFBD00" stroke="#FFBD00" />
@@ -316,7 +191,9 @@ const Home = () => {
                     className={`add-cart-button ${
                       addedProducts.includes(product.id) ? "added" : ""
                     }`}
-                    onClick={() => addToCart(product)}
+                    onClick={(event) =>
+                      handleAddToCart(product, event.currentTarget)
+                    }
                   >
                     {addedProducts.includes(product.id) ? (
                       <>
