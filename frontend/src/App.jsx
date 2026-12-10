@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import SmoothScroll from "./components/SmoothScroll";
+import PageTransition from "./components/PageTransition";
 import Footer from "./components/Footer";
 
 import Home from "./pages/Home";
@@ -21,13 +22,17 @@ const AdminCoupons = lazy(() => import("./Admin/AdminCoupons"));
 const AdminReviews = lazy(() => import("./Admin/AdminReviews"));
 const AdminAbandoned = lazy(() => import("./Admin/AdminAbandoned"));
 
-// Public website: navbar, smooth scrolling and footer around every page.
+// Public website: navbar, smooth scrolling, page animation and footer.
 function SiteLayout() {
   return (
     <>
       <SmoothScroll />
       <Navbar />
-      <Outlet />
+
+      <PageTransition>
+        <Outlet />
+      </PageTransition>
+
       <Footer />
     </>
   );

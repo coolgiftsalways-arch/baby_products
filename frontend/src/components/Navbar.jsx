@@ -4,7 +4,7 @@ import { NavLink, Link } from "react-router-dom";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 
-import { Baby, ShoppingCart, Menu, X, ArrowRight, Check } from "lucide-react";
+import { ShoppingCart, Menu, X, ArrowRight, Check } from "lucide-react";
 
 import "../Style/Navbar.css";
 
@@ -140,16 +140,157 @@ const Navbar = () => {
     };
   }, []);
 
+  // ===== GSAP: entrance, logo, link hovers and scroll =====
   useGSAP(
-    () => {
-      gsap.from(".navbar-inner", {
-        y: -30,
-        opacity: 0,
-        duration: 0.8,
-        ease: "power3.out",
+    (context, contextSafe) => {
+      // 1. Entrance: navbar slides down, logo spins in, links drop in one by one
+      gsap
+        .timeline({ defaults: { ease: "power3.out" } })
+        .from(".navbar-inner", { y: -30, opacity: 0, duration: 0.6 })
+        .from(
+          ".navbar-logo-image",
+          { scale: 0, rotate: -220, duration: 0.9, ease: "back.out(1.8)" },
+          "-=0.3",
+        )
+        .from(".navbar-brand", { x: -24, opacity: 0, duration: 0.5 }, "-=0.55")
+        .from(".navbar-tagline", { x: -24, opacity: 0, duration: 0.5 }, "-=0.4")
+        .from(
+          ".navbar-link",
+          {
+            y: -20,
+            opacity: 0,
+            duration: 0.5,
+            stagger: 0.08,
+            ease: "back.out(2)",
+          },
+          "-=0.5",
+        )
+        .from(
+          ".cart-button",
+          { scale: 0, rotate: -30, duration: 0.6, ease: "back.out(2.5)" },
+          "-=0.3",
+        );
+
+      // 2. Logo: a happy little wiggle every few seconds
+      gsap.to(".navbar-logo-image", {
+        keyframes: [
+          { rotate: -12, duration: 0.14 },
+          { rotate: 10, duration: 0.14 },
+          { rotate: -6, duration: 0.12 },
+          { rotate: 0, duration: 0.2 },
+        ],
+        repeat: -1,
+        repeatDelay: 5,
+        delay: 3,
       });
+
+      // Logo hover: full spin with a bounce
+      const logo = navbarRef.current.querySelector(".navbar-logo");
+      const logoImage = navbarRef.current.querySelector(".navbar-logo-image");
+
+      const spinLogo = contextSafe(() => {
+        gsap.fromTo(
+          logoImage,
+          { rotate: 0, scale: 1 },
+          {
+            keyframes: [
+              { rotate: 360, scale: 1.15, duration: 0.6, ease: "power2.inOut" },
+              { scale: 1, duration: 0.35, ease: "back.out(3)" },
+            ],
+            overwrite: true,
+          },
+        );
+      });
+
+      logo.addEventListener("mouseenter", spinLogo);
+
+      // 3. Links: lift up on hover, drop back on leave
+      const links = gsap.utils.toArray(".navbar-link", navbarRef.current);
+
+      const hoverHandlers = links.map((link) => {
+        const enter = contextSafe(() =>
+          gsap.to(link, {
+            y: -3,
+            scale: 1.06,
+            duration: 0.25,
+            ease: "back.out(3)",
+          }),
+        );
+        const leave = contextSafe(() =>
+          gsap.to(link, { y: 0, scale: 1, duration: 0.3, ease: "power2.out" }),
+        );
+
+        link.addEventListener("mouseenter", enter);
+        link.addEventListener("mouseleave", leave);
+
+        return { link, enter, leave };
+      });
+
+      // 4. Scroll: navbar gets slimmer with a soft shadow after scrolling down
+      let isScrolled = false;
+
+      const onScroll = contextSafe(() => {
+        const scrolled = window.scrollY > 40;
+        if (scrolled === isScrolled) return;
+        isScrolled = scrolled;
+
+        gsap.to(".navbar-inner", {
+          minHeight: scrolled ? 58 : 70,
+          duration: 0.35,
+          ease: "power2.out",
+        });
+        gsap.to(navbarRef.current, {
+          boxShadow: scrolled
+            ? "0 8px 24px rgba(35, 25, 15, 0.08)"
+            : "0 3px 15px rgba(0, 0, 0, 0.025)",
+          duration: 0.35,
+        });
+        gsap.to(".navbar-logo-image", {
+          width: scrolled ? 38 : 44,
+          height: scrolled ? 38 : 44,
+          duration: 0.35,
+        });
+        gsap.to(".navbar-tagline", {
+          height: scrolled ? 0 : "auto",
+          opacity: scrolled ? 0 : 1,
+          duration: 0.3,
+        });
+      });
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+
+      return () => {
+        logo.removeEventListener("mouseenter", spinLogo);
+        hoverHandlers.forEach(({ link, enter, leave }) => {
+          link.removeEventListener("mouseenter", enter);
+          link.removeEventListener("mouseleave", leave);
+        });
+        window.removeEventListener("scroll", onScroll);
+      };
     },
     { scope: navbarRef },
+  );
+
+  // 5. Phone menu: links slide in one by one when the menu opens
+  useGSAP(
+    () => {
+      if (!menuOpen) return;
+
+      gsap.fromTo(
+        ".mobile-nav-link, .mobile-navigation-footer",
+        { x: 40, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.45,
+          stagger: 0.07,
+          delay: 0.1,
+          ease: "power3.out",
+        },
+      );
+    },
+    { scope: navbarRef, dependencies: [menuOpen] },
   );
 
   const navLinks = [
@@ -168,9 +309,13 @@ const Navbar = () => {
       <nav className="navbar-inner">
         {/* LOGO */}
         <Link to="/" className="navbar-logo" onClick={closeMenu}>
-          <div className="navbar-logo-icon">
-            <Baby size={31} strokeWidth={2.2} />
-          </div>
+          <img
+            src="/favicon.png"
+            alt="BabyGadgete logo"
+            className="navbar-logo-image"
+            width="44"
+            height="44"
+          />
 
           <div className="navbar-logo-text">
             <span className="navbar-brand">BabyGadgete</span>

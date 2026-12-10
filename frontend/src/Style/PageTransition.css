@@ -1,0 +1,37 @@
+/* ==========================================
+   PAGE TRANSITION
+========================================== */
+
+.page-curtain {
+     position: fixed;
+     inset: 0;
+     z-index: 3000;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     background: linear-gradient(160deg, var(--accent) 0%, var(--accent-hover) 100%);
+     pointer-events: none;
+     visibility: hidden;
+     opacity: 0;
+}
+
+.page-curtain::after {
+     content: "";
+     position: absolute;
+     left: 0;
+     right: 0;
+     bottom: -40px;
+     height: 80px;
+     background: var(--accent-hover);
+     border-radius: 0 0 50% 50%;
+}
+
+.page-curtain-logo {
+     width: 70px;
+     height: 70px;
+     filter: drop-shadow(0 6px 16px rgba(120, 80, 0, 0.25));
+}
+
+.page-transition {
+     min-height: 60vh;
+}
