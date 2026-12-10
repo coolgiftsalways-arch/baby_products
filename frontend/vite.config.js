@@ -3,4 +3,13 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
+
+  server: {
+    port: 5173,
+    strictPort: false,
+    // Sends /api requests to the backend while developing.
+    proxy: {
+      "/api": "http://localhost:5000",
+    },
+  },
 });
