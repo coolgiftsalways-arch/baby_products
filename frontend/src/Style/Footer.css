@@ -1,0 +1,454 @@
+/* =====================================
+   BABYGADGETE FOOTER
+===================================== */
+
+.footer {
+     width: 100%;
+     position: relative;
+     margin-top: 70px;
+     background: #fffaf6;
+     color: #171332;
+     overflow: hidden;
+}
+
+/* TOP FOOTER */
+
+.footer-main {
+     width: min(1500px, 94%);
+     margin: auto;
+     padding: 75px 0 55px;
+     display: grid;
+     grid-template-columns: 1.35fr 0.8fr 1fr 1fr 1.15fr;
+     gap: 32px;
+}
+
+/* BRAND */
+
+.footer-brand-column {
+     padding-right: 22px;
+}
+
+.footer-logo {
+     display: flex;
+     align-items: center;
+     gap: 13px;
+     text-decoration: none;
+     color: #171332;
+}
+
+.footer-logo-icon {
+     width: 76px;
+     height: 76px;
+     display: grid;
+     place-items: center;
+     border-radius: 50%;
+     background: #ffdc48;
+     color: #171332;
+}
+
+.footer-logo-text h2 {
+     font-family: "Nunito", sans-serif;
+     font-size: 30px;
+     font-weight: 1000;
+     letter-spacing: -1.2px;
+}
+
+.footer-logo-text span {
+     font-size: 12px;
+     font-weight: 700;
+}
+
+.footer-description {
+     margin-top: 27px;
+     max-width: 370px;
+     font-size: 16px;
+     line-height: 1.8;
+     color: #373248;
+     font-weight: 600;
+}
+
+.footer-heart {
+     color: #ffce22;
+}
+
+/* FOOTER COLUMNS */
+
+.footer-column {
+     padding-left: 28px;
+     border-left: 1px solid #f0e3df;
+}
+
+.footer-column h3,
+.footer-social h3 {
+     font-family: "Nunito", sans-serif;
+     font-size: 21px;
+     font-weight: 1000;
+     margin-bottom: 9px;
+     color: #171332;
+}
+
+.footer-heading-line {
+     display: block;
+     width: 53px;
+     height: 5px;
+     border-radius: 20px;
+     background: #ffda35;
+     margin-bottom: 25px;
+}
+
+/* LINKS */
+
+.footer-links {
+     display: flex;
+     flex-direction: column;
+     gap: 20px;
+}
+
+.footer-links a {
+     display: flex;
+     align-items: center;
+     gap: 13px;
+     text-decoration: none;
+     color: #252139;
+     font-size: 14px;
+     font-weight: 700;
+     transition: 0.25s ease;
+}
+
+.footer-links a svg {
+     color: #171332;
+     flex-shrink: 0;
+}
+
+.footer-links a:hover {
+     color: #e5a900;
+     transform: translateX(5px);
+}
+
+.footer-links a:hover svg {
+     color: #e5a900;
+}
+
+/* RIGHT COLUMN */
+
+.footer-right-column {
+     padding-left: 25px;
+     border-left: 1px solid #f0e3df;
+}
+
+/* TRUST ITEMS */
+
+.footer-trust-list {
+     display: flex;
+     flex-direction: column;
+     gap: 12px;
+}
+
+.footer-trust-item {
+     display: flex;
+     align-items: center;
+     gap: 16px;
+     padding: 12px;
+     border-radius: 17px;
+     background: #fff4e9;
+}
+
+.footer-trust-item>svg {
+     color: #e4a000;
+     flex-shrink: 0;
+}
+
+.footer-trust-item div {
+     display: flex;
+     flex-direction: column;
+     gap: 4px;
+}
+
+.footer-trust-item strong {
+     font-size: 14px;
+     font-weight: 900;
+}
+
+.footer-trust-item span {
+     font-size: 12px;
+     color: #6f6876;
+}
+
+/* SOCIAL */
+
+.footer-social {
+     margin-top: 28px;
+}
+
+.footer-social-icons {
+     display: flex;
+     align-items: center;
+     gap: 17px;
+}
+
+.footer-social-icons a {
+     width: 43px;
+     height: 43px;
+     display: grid;
+     place-items: center;
+     border-radius: 13px;
+     color: white;
+     transition: 0.3s ease;
+}
+
+.footer-social-icons a:hover {
+     transform: translateY(-6px) scale(1.08);
+}
+
+.social-instagram {
+     background: linear-gradient(45deg,
+               #feda75,
+               #fa7e1e,
+               #d62976,
+               #962fbf,
+               #4f5bd5);
+}
+
+.social-gmail {
+     background: #ea4335;
+}
+
+.social-whatsapp {
+     background: #25d366;
+}
+
+/* =====================================
+   BOTTOM BAR
+===================================== */
+
+.footer-bottom {
+     width: 100%;
+     min-height: 85px;
+     padding: 20px 4%;
+     background: #fff0c9;
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     gap: 25px;
+}
+
+.footer-copyright {
+     font-size: 13px;
+     font-weight: 800;
+     color: #252139;
+}
+
+.footer-payment {
+     display: flex;
+     align-items: center;
+     flex-wrap: wrap;
+     gap: 10px;
+}
+
+.secure-payment {
+     display: flex;
+     align-items: center;
+     gap: 9px;
+     padding-right: 18px;
+     margin-right: 5px;
+     border-right: 1px solid #dfcda4;
+     font-size: 13px;
+}
+
+.secure-payment svg {
+     color: #171332;
+}
+
+.payment-logo {
+     min-width: 65px;
+     height: 35px;
+     padding: 5px 10px;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     border-radius: 9px;
+     background: white;
+     color: #171332;
+     font-size: 14px;
+     font-weight: 1000;
+     font-style: italic;
+}
+
+.upi-logo {
+     color: #0879c9;
+}
+
+.visa-logo {
+     color: #173b83;
+     font-size: 18px;
+}
+
+.mastercard-logo {
+     color: #eb342f;
+     letter-spacing: -6px;
+     font-size: 20px;
+}
+
+.paytm-logo {
+     color: #0875bd;
+}
+
+/* =====================================
+   TABLET
+===================================== */
+
+@media (max-width: 1100px) {
+     .footer-main {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 35px;
+     }
+
+     .footer-brand-column {
+          grid-column: span 3;
+     }
+
+     .footer-right-column {
+          grid-column: span 3;
+          border-left: none;
+          padding-left: 0;
+     }
+
+     .footer-trust-list {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+     }
+
+     .footer-social {
+          margin-top: 25px;
+     }
+
+     .footer-bottom {
+          flex-direction: column;
+          align-items: flex-start;
+     }
+}
+
+/* =====================================
+   MOBILE
+===================================== */
+
+@media (max-width: 600px) {
+     .footer {
+          margin-top: 45px;
+     }
+
+     .footer-main {
+          width: 90%;
+          padding: 45px 0 30px;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 32px 15px;
+     }
+
+     .footer-brand-column {
+          grid-column: span 2;
+          padding-right: 0;
+     }
+
+     .footer-logo-icon {
+          width: 60px;
+          height: 60px;
+     }
+
+     .footer-logo-icon svg {
+          width: 34px;
+     }
+
+     .footer-logo-text h2 {
+          font-size: 25px;
+     }
+
+     .footer-logo-text span {
+          font-size: 10px;
+     }
+
+     .footer-description {
+          font-size: 14px;
+          margin-top: 18px;
+     }
+
+     .footer-column {
+          padding-left: 0;
+          border-left: none;
+     }
+
+     .footer-column h3,
+     .footer-social h3 {
+          font-size: 17px;
+     }
+
+     .footer-heading-line {
+          margin-bottom: 19px;
+     }
+
+     .footer-links {
+          gap: 16px;
+     }
+
+     .footer-links a {
+          gap: 9px;
+          font-size: 12px;
+     }
+
+     .footer-links a svg {
+          width: 17px;
+          height: 17px;
+     }
+
+     .footer-right-column {
+          grid-column: span 2;
+     }
+
+     .footer-trust-list {
+          grid-template-columns: 1fr;
+          gap: 10px;
+     }
+
+     .footer-trust-item {
+          padding: 12px;
+     }
+
+     .footer-social-icons {
+          gap: 14px;
+     }
+
+     .footer-social-icons a {
+          width: 45px;
+          height: 45px;
+     }
+
+     .footer-bottom {
+          padding: 22px 5%;
+          align-items: center;
+          text-align: center;
+     }
+
+     .footer-copyright {
+          width: 100%;
+          font-size: 11px;
+     }
+
+     .footer-payment {
+          justify-content: center;
+          gap: 7px;
+     }
+
+     .secure-payment {
+          width: 100%;
+          justify-content: center;
+          border-right: none;
+          padding: 0 0 10px;
+          margin: 0;
+     }
+
+     .payment-logo {
+          min-width: 48px;
+          height: 30px;
+          font-size: 11px;
+     }
+}
+

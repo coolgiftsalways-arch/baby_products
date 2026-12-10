@@ -1,0 +1,97 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Nunito:wght@400;500;600;700;800;900&display=swap');
+
+/* =====================================
+   BABYGADGETE - GLOBAL STYLES
+===================================== */
+
+:root {
+  font-family: 'DM Sans', 'Nunito', sans-serif;
+
+  --primary: #fff9f0;
+  --accent: #ffda35;
+  --accent-bg: #fff1bd;
+  --peach: #ffe6d5;
+  --dark: #171332;
+  --text: #25213a;
+  --white: #ffffff;
+
+  --border: #f1e8df;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: auto;
+  overflow-x: hidden;
+}
+
+body {
+  width: 100%;
+  min-height: 100vh;
+
+  background: var(--primary);
+  color: var(--dark);
+
+  font-family: 'DM Sans', sans-serif;
+
+  overflow-x: hidden;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+::selection {
+  background: #ffda35;
+  color: #171332;
+}
+
+/* Scrollbar */
+
+::-webkit-scrollbar {
+  width: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #fff9f0;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #e9c95c;
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #d9ad25;
+}
