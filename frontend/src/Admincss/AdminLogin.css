@@ -1,0 +1,115 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=Nunito:wght@600;700;800;900&display=swap");
+
+/* The storefront pads the body for its fixed navbar; the admin has none. */
+body.gad-admin-body {
+  padding-top: 0 !important;
+}
+
+.gad-login-page {
+     min-height: 100vh;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     padding: 20px 16px;
+     background: linear-gradient(135deg, #fff0e4 0%, #fff9f0 45%, #fff8dc 100%);
+     font-family: "DM Sans", sans-serif;
+}
+
+.gad-login-card {
+     width: 100%;
+     max-width: 400px;
+     display: flex;
+     flex-direction: column;
+     gap: 16px;
+     padding: 32px 26px;
+     border-radius: 22px;
+     background: #ffffff;
+     color: #171332;
+     border: 1px solid #F1E8DF;
+     box-shadow: 0 15px 30px rgba(35, 24, 50, 0.11);
+}
+
+.gad-login-logo { display: flex; align-items: center; gap: 9px; }
+
+.gad-login-logo .gad-admin-logo-name {
+     font-family: "Nunito", sans-serif;
+     font-size: 26px;
+     font-weight: 900;
+     letter-spacing: -1px;
+     color: #080808;
+}
+
+.gad-login-logo .gad-admin-logo-icon {
+     width: 46px;
+     height: 46px;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     border-radius: 50%;
+     background: #ffdf8a;
+     color: #8c5400;
+     border: 2px solid #e8b943;
+     box-shadow: 0 3px 8px rgba(220, 170, 40, 0.15);
+}
+
+.gad-login-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 2px; color: #77717C; }
+
+.gad-login-card h1 {
+     margin: 0;
+     font-family: "Nunito", sans-serif;
+     font-size: 44px;
+     font-weight: 900;
+     color: #171332;
+}
+
+.gad-login-card h1 span { color: #E85D75; }
+
+.gad-login-card label {
+     display: flex;
+     flex-direction: column;
+     gap: 7px;
+     font-size: 12px;
+     font-weight: 700;
+     letter-spacing: 1.2px;
+}
+
+.gad-login-card input {
+     height: 48px;
+     padding: 0 14px;
+     border: 1.3px solid #4c504e;
+     border-radius: 14px;
+     background: transparent;
+     font: inherit;
+     font-size: 16px;
+     letter-spacing: 0;
+     outline: none;
+}
+
+.gad-login-card input:focus { border-color: #FFD936; box-shadow: 0 0 0 4px #FFF1BD; }
+
+.gad-login-error {
+     margin: 0;
+     padding: 10px 12px;
+     border-radius: 14px;
+     background: #fde2e1;
+     color: #9b1c1c;
+     font-size: 13px;
+}
+
+.gad-login-card button {
+     height: 54px;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     gap: 10px;
+     border: 0;
+     border-radius: 14px;
+     background: #FFD936;
+     color: #171332;
+     font: inherit;
+     font-weight: 700;
+     letter-spacing: 1.6px;
+     cursor: pointer;
+}
+
+.gad-login-card button:disabled { opacity: 0.6; cursor: wait; }

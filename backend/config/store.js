@@ -1,0 +1,238 @@
+// Store rules that the storefront, the checkout and the emails all share.
+// The server is the only place prices are calculated — the browser just
+// displays what these functions return.
+import { env, isRazorpayConfigured } from "./env.js";
+
+export const INDIAN_STATES = [
+  "Andaman and Nicobar Islands",
+  "Andhra Pradesh",
+  "Arunachal Pradesh",
+  "Assam",
+  "Bihar",
+  "Chandigarh",
+  "Chhattisgarh",
+  "Dadra and Nagar Haveli and Daman and Diu",
+  "Delhi",
+  "Goa",
+  "Gujarat",
+  "Haryana",
+  "Himachal Pradesh",
+  "Jammu and Kashmir",
+  "Jharkhand",
+  "Karnataka",
+  "Kerala",
+  "Ladakh",
+  "Lakshadweep",
+  "Madhya Pradesh",
+  "Maharashtra",
+  "Manipur",
+  "Meghalaya",
+  "Mizoram",
+  "Nagaland",
+  "Odisha",
+  "Puducherry",
+  "Punjab",
+  "Rajasthan",
+  "Sikkim",
+  "Tamil Nadu",
+  "Telangana",
+  "Tripura",
+  "Uttar Pradesh",
+  "Uttarakhand",
+  "West Bengal",
+];
+
+export const PRODUCT_CATEGORIES = [
+  "Baby Monitors",
+  "Bottle Warmers",
+  "Sterilizers",
+  "Nasal Aspirators",
+  "Sleep Aids & Night Lights",
+  "Baby Carriers",
+  "Safety Gadgets",
+  "Feeding Gadgets",
+  "Other",
+];
+
+// Line-art used on the storefront when a product has no photo yet.
+export const PRODUCT_ICONS = [
+  "camera",
+  "milk",
+  "spray",
+  "droplet",
+  "moon",
+  "baby",
+  "shield",
+  "cup",
+  "package",
+];
+
+export const PAYMENT_METHODS = ["upi", "cod"];
+
+// Every stage an order can be in.
+//   awaiting_payment – UPI checkout started, money not received yet
+//   expired          – the customer never paid; stock was put back
+//   pending          – a real order (UPI paid or COD placed), waiting for you
+//   processing       – confirmed and being packed
+//   shipped / out_for_delivery / delivered / cancelled
+export const ORDER_STATUSES = [
+  "awaiting_payment",
+  "expired",
+  "pending",
+  "processing",
+  "shipped",
+  "out_for_delivery",
+  "delivered",
+  "cancelled",
+];
+
+// Statuses that count as a real order (shown to the admin by default).
+export const PLACED_STATUSES = [
+  "pending",
+  "processing",
+  "shipped",
+  "out_for_delivery",
+  "delivered",
+  "cancelled",
+];
+
+export const STATUS_LABELS = {
+  awaiting_payment: "Awaiting payment",
+  expired: "Payment not completed",
+  pending: "Pending",
+  processing: "Processing",
+  shipped: "Shipped",
+  out_for_delivery: "Out for delivery",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+};
+
+export const isUpiAvailable = () => isRazorpayConfigured();
+export const isCodAvailable = () => env.store.codEnabled;
+
+export function shippingFor(subtotal) {
+  const { shippingFee, freeShippingAbove } = env.store;
+  if (!shippingFee) return 0;
+  if (freeShippingAbove > 0 && subtotal >= freeShippingAbove) return 0;
+  return shippingFee;
+}
+
+export function deliveryFor(method) {
+  const window = method === "upi" ? env.store.upiDelivery : env.store.codDelivery;
+  const minDays = Math.min(window.minDays, window.maxDays);
+  const maxDays = Math.max(window.minDays, window.maxDays);
+  return { minDays, maxDays };
+}
+
+// All amounts are whole rupees. A coupon comes off the subtotal first, then
+// the payment-method discount (UPI_DISCOUNT_PERCENT or COD_DISCOUNT_PERCENT) on what is left. The total can never drop
+// below ₹1 (Razorpay's minimum charge).
+// COD advance: paid online to confirm a COD order (needs Razorpay).
+export const codAdvanceFor = (total) =>
+  isUpiAvailable() && env.store.codAdvance > 0 ? Math.min(env.store.codAdvance, Math.max(0, total)) : 0;
+
+// What was already paid online towards a COD order, and what is left to collect in cash.
+export const advancePaid = (order) =>
+  order?.payment?.method === "cod" && order.payment.advancePaidAt ? order.payment.advance || 0 : 0;
+export const amountDue = (order) => Math.max(0, (order?.total || 0) - advancePaid(order));
+
+export function priceOrder(subtotal, method, couponDiscount = 0) {
+  const discountPercent =
+    method === "upi" ? env.store.upiDiscountPercent : method === "cod" ? env.store.codDiscountPercent : 0;
+  const shippingFee = shippingFor(subtotal);
+
+  const coupon = Math.max(0, Math.min(couponDiscount, subtotal + shippingFee - 1));
+  const afterCoupon = subtotal - coupon;
+
+  let discount = Math.round((afterCoupon * discountPercent) / 100);
+  discount = Math.max(0, Math.min(discount, afterCoupon + shippingFee - 1));
+
+  const total = afterCoupon - discount + shippingFee;
+  const advance = method === "cod" ? codAdvanceFor(total) : 0;
+
+  return {
+    subtotal,
+    couponDiscount: coupon,
+    discount,
+    discountPercent,
+    shippingFee,
+    total,
+    advance, // COD: paid online now
+    payNow: method === "cod" ? advance : total,
+    payOnDelivery: method === "cod" ? total - advance : 0,
+    delivery: deliveryFor(method),
+  };
+}
+
+// The prepaid offer campaign while it is running (null otherwise). UPI orders only.
+export function activeCampaign(now = new Date()) {
+  const c = env.campaign;
+  if (!c.enabled) return null;
+  if (c.endsAt) {
+    const end = new Date(`${c.endsAt}T23:59:59+05:30`);
+    if (!Number.isNaN(end.getTime()) && now > end) return null;
+  }
+  const percent = env.store.upiDiscountPercent;
+  const voucher = c.voucherCode && c.voucherAmount > 0
+    ? { code: c.voucherCode, amount: c.voucherAmount, minOrder: c.voucherMinOrder }
+    : null;
+  const parts = [
+    percent > 0 ? `FLAT ${percent}% OFF` : "",
+    c.gift ? "FREE SURPRISE GIFT" : "",
+    voucher ? `₹${voucher.amount.toLocaleString("en-IN")} VOUCHER FOR YOUR NEXT ORDER` : "",
+  ].filter(Boolean);
+  return {
+    banner: c.banner || (parts.length ? `${parts.join(" + ")} — ON ALL PREPAID (UPI) ORDERS` : ""),
+    percent,
+    gift: c.gift,
+    voucher,
+    endsAt: c.endsAt || "",
+  };
+}
+
+// Saved on a prepaid order placed during the campaign (what the customer was promised).
+export function campaignOfferFor(method, now = new Date()) {
+  const campaign = method === "upi" ? activeCampaign(now) : null;
+  if (!campaign || (!campaign.gift && !campaign.voucher)) return null;
+  return {
+    gift: campaign.gift,
+    voucherCode: campaign.voucher?.code || "",
+    voucherAmount: campaign.voucher?.amount || 0,
+    voucherMinOrder: campaign.voucher?.minOrder || 0,
+  };
+}
+
+// What the storefront needs to know before checkout.
+export function publicStoreConfig() {
+  return {
+    storeName: env.store.name,
+    currency: "INR",
+    maxQuantityPerItem: env.store.maxQuantityPerItem,
+    shipping: {
+      fee: env.store.shippingFee,
+      freeAbove: env.store.freeShippingAbove,
+    },
+    payment: {
+      upi: {
+        enabled: isUpiAvailable(),
+        discountPercent: env.store.upiDiscountPercent,
+        delivery: deliveryFor("upi"),
+        windowMinutes: env.store.paymentWindowMinutes,
+      },
+      cod: {
+        enabled: isCodAvailable(),
+        discountPercent: env.store.codDiscountPercent,
+        advance: codAdvanceFor(Infinity), // ₹ paid online to confirm a COD order (0 = none)
+        delivery: deliveryFor("cod"),
+      },
+    },
+    support: {
+      email: env.store.supportEmail,
+      phone: env.store.supportPhone,
+      whatsapp: env.store.supportWhatsapp,
+    },
+    campaign: activeCampaign(),
+    states: INDIAN_STATES,
+    categories: PRODUCT_CATEGORIES,
+  };
+}
