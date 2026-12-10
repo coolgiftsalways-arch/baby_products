@@ -5,6 +5,7 @@ import Navbar from "./components/Navbar";
 import SmoothScroll from "./components/SmoothScroll";
 import PageTransition from "./components/PageTransition";
 import Footer from "./components/Footer";
+import WhatsAppButton from "./components/WhatsAppButton";
 
 import Home from "./pages/Home";
 import Shop from "./pages/Shop";
@@ -38,6 +39,7 @@ function SiteLayout() {
       </PageTransition>
 
       <Footer />
+      <WhatsAppButton />
     </>
   );
 }

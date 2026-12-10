@@ -1,0 +1,119 @@
+/* Floating WhatsApp chat button (shop pages only) */
+.wa-float {
+     position: fixed;
+     right: 22px;
+     bottom: max(22px, env(safe-area-inset-bottom));
+     z-index: 900;
+
+     display: inline-flex;
+     align-items: center;
+     gap: 10px;
+     padding: 7px 20px 7px 7px;
+
+     border-radius: 999px;
+     background: #ffffff;
+     border: 2px solid #25d366;
+     color: #171332;
+     text-decoration: none;
+     font-family: "DM Sans", sans-serif;
+     box-shadow: 0 12px 30px rgba(23, 19, 50, 0.16);
+
+     animation: wa-in 0.5s ease-out 1.2s both;
+     transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.wa-float:hover {
+     transform: translateY(-3px);
+     box-shadow: 0 16px 36px rgba(37, 211, 102, 0.3);
+}
+
+.wa-float:focus-visible {
+     outline: 3px solid #ffd936;
+     outline-offset: 3px;
+}
+
+.wa-float-icon {
+     position: relative;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     width: 46px;
+     height: 46px;
+     border-radius: 50%;
+     background: #25d366;
+     color: #ffffff;
+     flex-shrink: 0;
+}
+
+/* Soft pulse ring to catch the eye */
+.wa-float-icon::after {
+     content: "";
+     position: absolute;
+     inset: 0;
+     border-radius: 50%;
+     border: 2px solid #25d366;
+     animation: wa-pulse 2.4s ease-out 2s infinite;
+}
+
+.wa-float-icon svg {
+     width: 26px;
+     height: 26px;
+}
+
+.wa-float-text {
+     display: flex;
+     flex-direction: column;
+     line-height: 1.15;
+     font-size: 15px;
+     font-weight: 700;
+}
+
+.wa-float-text small {
+     font-size: 12px;
+     font-weight: 500;
+     color: #6b6880;
+}
+
+@keyframes wa-in {
+     from { opacity: 0; transform: translateY(20px) scale(0.9); }
+     to { opacity: 1; transform: none; }
+}
+
+@keyframes wa-pulse {
+     0% { transform: scale(1); opacity: 0.8; }
+     70%, 100% { transform: scale(1.55); opacity: 0; }
+}
+
+/* Phones: just the round icon so it never covers buttons. */
+@media (max-width: 600px) {
+     .wa-float {
+          right: 16px;
+          bottom: max(16px, env(safe-area-inset-bottom));
+          padding: 0;
+          border: none;
+          background: transparent;
+          box-shadow: none;
+     }
+
+     .wa-float-icon {
+          width: 54px;
+          height: 54px;
+          box-shadow: 0 10px 26px rgba(37, 211, 102, 0.4);
+     }
+
+     .wa-float-icon svg {
+          width: 30px;
+          height: 30px;
+     }
+
+     .wa-float-text {
+          display: none;
+     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+     .wa-float,
+     .wa-float-icon::after {
+          animation: none;
+     }
+}
