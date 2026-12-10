@@ -14,6 +14,7 @@ export const categories = [
 export const products = [
   {
     id: 1,
+    slug: "wifi-baby-monitor-hd-camera", // must match the product in the backend
     description:
       "Keep an eye on your little one from anywhere. This WiFi baby monitor streams clear HD video to your phone, with night vision and two-way talk so you can soothe your baby from another room.",
     features: [
@@ -42,6 +43,7 @@ export const products = [
   },
   {
     id: 2,
+    slug: "bottle-warmer", // must match the product in the backend
     description:
       "Warm milk or formula evenly in minutes. The digital display lets you set the exact temperature, and it keeps the bottle warm until feeding time.",
     features: [
@@ -70,6 +72,7 @@ export const products = [
   },
   {
     id: 3,
+    slug: "uv-baby-bottle-sterilizer", // must match the product in the backend
     description:
       "Sterilize and dry bottles, pacifiers and small toys using UV light. No water or chemicals needed, and it doubles as a clean storage box.",
     features: [
@@ -98,6 +101,7 @@ export const products = [
   },
   {
     id: 4,
+    slug: "electric-nasal-aspirator", // must match the product in the backend
     description:
       "Gently clear your baby's blocked nose in seconds. Soft silicone tips and adjustable suction levels make it comfortable and easy to use.",
     features: [
@@ -126,6 +130,7 @@ export const products = [
   },
   {
     id: 5,
+    slug: "ergonomic-baby-carrier", // must match the product in the backend
     description:
       "Carry your baby comfortably with an ergonomic seat that supports healthy hip position. Padded straps spread the weight across your shoulders and back.",
     features: [
@@ -152,6 +157,7 @@ export const products = [
   },
   {
     id: 6,
+    slug: "rechargeable-baby-night-lamp", // must match the product in the backend
     description:
       "A soft, squishy bunny night lamp with a warm glow that helps your baby settle to sleep. Tap to change brightness, and charge it with USB.",
     features: [
@@ -178,6 +184,7 @@ export const products = [
   },
   {
     id: 7,
+    slug: "leak-proof-feeding-cup", // must match the product in the backend
     description:
       "A leak-proof feeding cup with a soft spout and easy-grip handles, made for little hands learning to drink on their own.",
     features: [
@@ -204,6 +211,7 @@ export const products = [
   },
   {
     id: 8,
+    slug: "electric-steam-sterilizer", // must match the product in the backend
     description:
       "Sterilize several bottles at once with steam. Fast and simple: add water, load the bottles and press start.",
     features: [
@@ -230,6 +238,7 @@ export const products = [
   },
   {
     id: 9,
+    slug: "baby-safety-monitor-door-motion", // must match the product in the backend
     description:
       "Get alerted when a door, drawer or cabinet is opened. Easy-to-fit sensors help you keep curious little explorers safe around the house.",
     features: [

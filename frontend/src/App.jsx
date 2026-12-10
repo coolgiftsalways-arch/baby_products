@@ -12,6 +12,10 @@ import About from "./pages/About";
 import TrackOrder from "./pages/TrackOrder";
 import ProductDetail from "./pages/ProductDetail";
 
+const Cart = lazy(() => import("./pages/Cart"));
+const Checkout = lazy(() => import("./pages/Checkout"));
+const OrderResult = lazy(() => import("./pages/OrderResult"));
+
 // The admin panel is loaded only when someone opens /admin.
 const AdminLayout = lazy(() => import("./Admin/AdminLayout"));
 const AdminLogin = lazy(() => import("./Admin/AdminLogin"));
@@ -50,6 +54,10 @@ function App() {
             <Route path="/about" element={<About />} />
             <Route path="/track-order" element={<TrackOrder />} />
             <Route path="/product/:id" element={<ProductDetail />} />
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/order-success" element={<OrderResult success />} />
+            <Route path="/order-failed" element={<OrderResult />} />
           </Route>
 
           {/* ADMIN ROUTES */}
