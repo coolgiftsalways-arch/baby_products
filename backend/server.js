@@ -36,6 +36,10 @@ async function main() {
   const stopSettings = startSettingsRefresh();
 
   const server = createApp().listen(listenOn, () => console.log(`Server running on ${listenOn}`));
+  // Big video uploads can take longer than Node's default 5-minute request
+  // limit, so don't cut requests off by total time (headersTimeout still
+  // stops clients that never finish sending their headers).
+  server.requestTimeout = 0;
   const stopSweep = startPaymentSweep();
   const stopTracking = startTrackingSweep();
 
