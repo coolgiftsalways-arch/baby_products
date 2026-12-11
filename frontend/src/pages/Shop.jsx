@@ -1,6 +1,12 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Search, ChevronRight, PackageSearch } from "lucide-react";
+import {
+  Search,
+  ChevronRight,
+  PackageSearch,
+  Sparkles,
+  SlidersHorizontal,
+} from "lucide-react";
 
 import "../Style/Home.css";
 import "../Style/Shop.css";
@@ -27,24 +33,33 @@ const Shop = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const { products, loading } = useCatalogue();
-  const activeCategory = searchParams.get("kits") ? KITS : searchParams.get("category") || "All";
+
+  const activeCategory = searchParams.get("kits")
+    ? KITS
+    : searchParams.get("category") || "All";
+
   const activeAge = searchParams.get("age") || "";
   const ageLabel = ageGroups.find((age) => age.value === activeAge)?.label;
 
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("featured");
-
   const [wishlist, setWishlist] = useState([]);
   const [addedProducts, setAddedProducts] = useState([]);
 
-  // Category and age filters live in the address, so they can be shared.
   const setFilters = ({ category = activeCategory, age = activeAge }) => {
     const params = {};
-    if (category === KITS) params.kits = "1";
-    else if (category !== "All") params.category = category;
+
+    if (category === KITS) {
+      params.kits = "1";
+    } else if (category !== "All") {
+      params.category = category;
+    }
+
     if (age) params.age = age;
+
     setSearchParams(params);
   };
+
   const setCategory = (name) => setFilters({ category: name });
   const setAge = (age) => setFilters({ age });
 
@@ -59,24 +74,52 @@ const Shop = () => {
 
     const filtered = products.filter((product) => {
       if (activeCategory === KITS && !product.isKit) return false;
-      if (activeCategory !== "All" && activeCategory !== KITS && product.category !== activeCategory) {
+
+      if (
+        activeCategory !== "All" &&
+        activeCategory !== KITS &&
+        product.category !== activeCategory
+      ) {
         return false;
       }
-      if (activeAge && !product.ageGroups.includes(activeAge)) return false;
+
+      if (activeAge && !(product.ageGroups || []).includes(activeAge)) {
+        return false;
+      }
+
       if (term && !product.name.toLowerCase().includes(term)) {
         return false;
       }
+
       return true;
     });
 
     const sorted = [...filtered];
-    if (sortBy === "price-low") sorted.sort((a, b) => a.price - b.price);
-    if (sortBy === "price-high") sorted.sort((a, b) => b.price - a.price);
-    if (sortBy === "rating") sorted.sort((a, b) => b.rating - a.rating);
-    if (sortBy === "discount") sorted.sort((a, b) => b.discountPercent - a.discountPercent);
-    if (sortBy === "newest") sorted.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
-    // Out-of-stock products go last.
-    sorted.sort((a, b) => b.inStock - a.inStock);
+
+    if (sortBy === "price-low") {
+      sorted.sort((a, b) => a.price - b.price);
+    }
+
+    if (sortBy === "price-high") {
+      sorted.sort((a, b) => b.price - a.price);
+    }
+
+    if (sortBy === "rating") {
+      sorted.sort((a, b) => b.rating - a.rating);
+    }
+
+    if (sortBy === "discount") {
+      sorted.sort((a, b) => b.discountPercent - a.discountPercent);
+    }
+
+    if (sortBy === "newest") {
+      sorted.sort((a, b) =>
+        String(b.createdAt).localeCompare(String(a.createdAt)),
+      );
+    }
+
+    sorted.sort((a, b) => Number(b.inStock) - Number(a.inStock));
+
     return sorted;
   })();
 
@@ -88,7 +131,6 @@ const Shop = () => {
     );
   };
 
-  // Adds to cart, plays the navbar animation, and shows "Added" on the button
   const handleAddToCart = (product, sourceElement) => {
     addToCart(product, 1, sourceElement);
 
@@ -108,21 +150,31 @@ const Shop = () => {
     navigate("/cart");
   };
 
+  const categoryList = [
+    { name: "All", icon: "✨" },
+    ...categories,
+    ...(products.some((product) => product.isKit)
+      ? [{ name: KITS, icon: "🎁" }]
+      : []),
+  ];
+
   return (
     <main className="shop-page">
-      {/* SHOP BANNER */}
+      {/* HERO BANNER */}
       <section className="shop-banner">
         <div className="shop-banner-inner">
           <nav className="shop-breadcrumb" aria-label="Breadcrumb">
             <Link to="/">Home</Link>
             <ChevronRight size={14} />
             <span>Shop</span>
+
             {activeCategory !== "All" && (
               <>
                 <ChevronRight size={14} />
                 <span>{activeCategory}</span>
               </>
             )}
+
             {ageLabel && (
               <>
                 <ChevronRight size={14} />
@@ -131,63 +183,142 @@ const Shop = () => {
             )}
           </nav>
 
-          <h1>
-            {activeCategory === "All"
-              ? ageLabel
-                ? `For ${ageLabel}`
-                : "Shop All Baby Gadgets"
-              : activeCategory}
-          </h1>
-          <p>
-            Smart, safe and parent-approved essentials, delivered across India.
-          </p>
+          <div className="shop-hero-content">
+            <div className="shop-hero-copy">
+              <span className="shop-eyebrow">
+                <Sparkles size={15} />
+                LITTLE THINGS, BIG HAPPINESS
+              </span>
 
-          <label className="shop-search">
-            <Search size={19} />
-            <input
-              type="search"
-              placeholder="Search monitors, warmers, sterilizers…"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </label>
+              <h1>
+                {activeCategory === "All"
+                  ? ageLabel
+                    ? `Lovely Finds for ${ageLabel}`
+                    : "Shop Baby Gadgets"
+                  : activeCategory}
+              </h1>
+
+              <p>
+                Discover smart, playful and parent-approved essentials made to
+                make every little moment special.
+              </p>
+
+              <div className="shop-trust-points">
+                <span>♡ Parent approved</span>
+                <span>✦ Carefully selected</span>
+                <span>✓ Delivered across India</span>
+              </div>
+
+              <label className="shop-search">
+                <Search size={20} />
+
+                <input
+                  type="search"
+                  placeholder="Search toys, monitors, warmers..."
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+
+                {search && (
+                  <button
+                    type="button"
+                    className="shop-search-clear"
+                    onClick={() => setSearch("")}
+                    aria-label="Clear search"
+                  >
+                    ×
+                  </button>
+                )}
+              </label>
+            </div>
+
+            <div className="shop-hero-decoration" aria-hidden="true">
+              <div className="shop-hero-circle">
+                <span className="shop-hero-sparkle sparkle-one">✦</span>
+                <span className="shop-hero-sparkle sparkle-two">✧</span>
+                <span className="shop-hero-cloud">☁</span>
+                <div className="shop-hero-toy">🧸</div>
+                <span className="shop-hero-heart">♡</span>
+              </div>
+
+              <span className="shop-floating-label">
+                Made for little explorers
+              </span>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* CATEGORY PILLS */}
-      <section className="shop-categories">
-        {[{ name: "All", icon: "✨" }, ...categories, ...(products.some((p) => p.isKit) ? [{ name: KITS, icon: "🎁" }] : [])].map((category) => (
-          <button
-            key={category.name}
-            className={`shop-category-pill ${
-              activeCategory === category.name ? "active" : ""
-            }`}
-            onClick={() => setCategory(category.name)}
-          >
-            <span>{category.icon}</span>
-            {category.name}
-          </button>
-        ))}
+      {/* CATEGORIES */}
+      <section className="shop-categories-section">
+        <div className="shop-section-heading">
+          <div>
+            <span className="shop-small-label">EXPLORE OUR COLLECTION</span>
+            <h2>Find their little favourite</h2>
+          </div>
+        </div>
+
+        <div className="shop-categories">
+          {categoryList.map((category) => (
+            <button
+              key={category.name}
+              className={`shop-category-pill ${
+                activeCategory === category.name ? "active" : ""
+              }`}
+              onClick={() => setCategory(category.name)}
+            >
+              <span className="shop-category-icon">{category.icon}</span>
+              {category.name}
+            </button>
+          ))}
+        </div>
       </section>
 
       {/* SHOP BY AGE */}
       <section className="shop-ages">
         <span className="shop-ages-label">Shop by age</span>
-        {[{ value: "", label: "All ages", icon: "🍼" }, ...ageGroups].map((age) => (
-          <button
-            key={age.value || "all"}
-            className={`shop-category-pill shop-age-pill ${activeAge === age.value ? "active" : ""}`}
-            onClick={() => setAge(age.value)}
-          >
-            <span>{age.icon}</span>
-            {age.label}
-          </button>
-        ))}
+
+        <div className="shop-age-options">
+          {[{ value: "", label: "All ages", icon: "🍼" }, ...ageGroups].map(
+            (age) => (
+              <button
+                key={age.value || "all"}
+                className={`shop-category-pill shop-age-pill ${
+                  activeAge === age.value ? "active" : ""
+                }`}
+                onClick={() => setAge(age.value)}
+              >
+                <span>{age.icon}</span>
+                {age.label}
+              </button>
+            ),
+          )}
+        </div>
       </section>
 
+      {/* PRODUCT LISTING */}
       <section className="shop-layout">
-        {/* PRODUCT LISTING */}
         <div className="shop-results">
+          <div className="shop-results-heading">
+            <div>
+              <span className="shop-small-label">
+                THE BABYGADGETE COLLECTION
+              </span>
+
+              <h2>
+                {search
+                  ? "Search results"
+                  : activeCategory === "All"
+                    ? "Little favourites"
+                    : activeCategory}
+              </h2>
+            </div>
+
+            <div className="shop-results-count">
+              {visibleProducts.length} products
+            </div>
+          </div>
+
           <div className="shop-toolbar">
             <p>
               Showing <strong>{visibleProducts.length}</strong> of{" "}
@@ -195,7 +326,9 @@ const Shop = () => {
             </p>
 
             <label className="shop-sort">
-              Sort by
+              <SlidersHorizontal size={17} />
+              <span>Sort by</span>
+
               <select
                 value={sortBy}
                 onChange={(event) => setSortBy(event.target.value)}
@@ -211,13 +344,17 @@ const Shop = () => {
 
           {loading ? (
             <div className="shop-empty">
-              <p>Loading products…</p>
+              <div className="shop-loading-icon">🧸</div>
+              <h3>Finding little favourites...</h3>
+              <p>Just a moment while we load our collection.</p>
             </div>
           ) : visibleProducts.length === 0 ? (
             <div className="shop-empty">
-              <PackageSearch size={46} />
+              <PackageSearch size={48} />
+
               <h3>No gadgets match your search</h3>
-              <p>Try a different word or category.</p>
+              <p>Try another search term or explore all our products.</p>
+
               <button onClick={clearFilters}>Show all products</button>
             </div>
           ) : (
@@ -237,6 +374,15 @@ const Shop = () => {
             </div>
           )}
         </div>
+      </section>
+
+      {/* BOTTOM MESSAGE */}
+      <section className="shop-bottom-note">
+        <span>♡</span>
+        <p>
+          Little smiles, big memories. Thank you for shopping with BabyGadgete.
+        </p>
+        <span>♡</span>
       </section>
     </main>
   );
