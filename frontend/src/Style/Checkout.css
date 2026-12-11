@@ -1090,3 +1090,62 @@
           font-size: 36px;
      }
 }
+
+/* ---------- SEND AS A GIFT ---------- */
+.co-gift-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+}
+.co-gift-toggle input {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  accent-color: #ff6f91;
+  flex-shrink: 0;
+}
+.co-gift-toggle strong {
+  display: block;
+  font-size: 17px;
+}
+.co-gift-toggle small {
+  display: block;
+  margin-top: 3px;
+  opacity: 0.75;
+  font-size: 13px;
+}
+.co-gift-toggle.small {
+  align-items: center;
+  font-weight: 600;
+}
+.co-gift-toggle em {
+  font-style: normal;
+  color: #e0527a;
+  margin-left: 4px;
+}
+.co-gift-body {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px dashed rgba(0, 0, 0, 0.15);
+  display: grid;
+  gap: 14px;
+}
+.co-gift-body textarea,
+.co-gift-body input:not([type="checkbox"]) {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+}
+.co-gift-body textarea {
+  resize: vertical;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #e5dccf;
+}
+.co-gift-count {
+  display: block;
+  text-align: right;
+  opacity: 0.6;
+  font-size: 12px;
+}

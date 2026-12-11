@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import {
   ChevronRight,
   Heart,
@@ -12,24 +12,25 @@ import {
   RotateCcw,
   ShieldCheck,
   BadgeCheck,
+  BellRing,
+  Ruler,
+  Play,
+  Gift,
 } from "lucide-react";
 
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 
 import "../Style/ProductDetail.css";
+import "../Style/Catalogue.css";
 
-import { products, formatPrice } from "../data/products";
+import { ageGroups, formatPrice } from "../data/products";
 import { addToCart } from "../utils/cart";
+import { api } from "../shopApi";
+import { legacySlug, useCatalogue } from "../useCatalogue";
+import { ProductMedia } from "../components/ProductCard";
 
-/*
-  PRODUCT IMAGES
-  Put real photos in public/products/ and add them to a product in
-  src/data/products.js, for example:
-    images: ["/products/1-1.png", "/products/1-2.png",
-             "/products/1-3.png", "/products/1-4.png"],
-  Until then, the page shows 4 emoji views for each product.
-*/
+// Shown while a product has no photos or videos yet.
 const emojiViews = [
   { label: "Front", style: "view-front" },
   { label: "Side", style: "view-side" },
@@ -37,11 +38,54 @@ const emojiViews = [
   { label: "In the box", style: "view-box" },
 ];
 
-const ProductDetailContent = ({ id }) => {
+const ageLabel = (value) => ageGroups.find((age) => age.value === value)?.label || value;
+
+// "Notify me when back in stock": email or WhatsApp number.
+function NotifyMe({ product }) {
+  const [contact, setContact] = useState("");
+  const [state, setState] = useState({ busy: false, message: "", error: "" });
+
+  const submit = async (event) => {
+    event.preventDefault();
+    const value = contact.trim();
+    const digits = value.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+    const body = value.includes("@") ? { email: value } : { phone: digits };
+    setState({ busy: true, message: "", error: "" });
+    try {
+      const result = await api(`/products/${product.slug}/notify`, { body });
+      setState({ busy: false, message: result.message, error: "" });
+      setContact("");
+    } catch (err) {
+      setState({ busy: false, message: "", error: err.message });
+    }
+  };
+
+  return (
+    <form className="pd-notify" id="notify" onSubmit={submit}>
+      <strong>
+        <BellRing size={18} /> Out of stock — get told when it's back
+      </strong>
+      <div className="pd-notify-row">
+        <input
+          value={contact}
+          onChange={(event) => setContact(event.target.value)}
+          placeholder="Email or WhatsApp number"
+          aria-label="Email or WhatsApp number"
+          required
+        />
+        <button type="submit" disabled={state.busy}>
+          {state.busy ? "Saving…" : "Notify me"}
+        </button>
+      </div>
+      {state.message && <p className="pd-notify-ok">{state.message}</p>}
+      {state.error && <p className="pd-notify-error">{state.error}</p>}
+    </form>
+  );
+}
+
+const ProductDetailContent = ({ product, products }) => {
   const navigate = useNavigate();
   const pageRef = useRef(null);
-
-  const product = products.find((item) => item.id === Number(id));
 
   // Fade the product in each time a product page opens.
   useGSAP(
@@ -63,29 +107,42 @@ const ProductDetailContent = ({ id }) => {
   const [wishlisted, setWishlisted] = useState(false);
   const [activeTab, setActiveTab] = useState("description");
 
-  if (!product) {
-    return (
-      <main className="pd-page" ref={pageRef}>
-        <div className="pd-not-found">
-          <h1>Product not found</h1>
-          <p>This product may have been removed or the link is wrong.</p>
-          <Link to="/shop">Back to Shop</Link>
-        </div>
-      </main>
-    );
-  }
+  // "Notify me" links from the shop jump straight to the form.
+  useEffect(() => {
+    if (window.location.hash === "#notify") {
+      setTimeout(() => document.getElementById("notify")?.scrollIntoView({ behavior: "smooth", block: "center" }), 400);
+    }
+  }, []);
 
-  const gallery = product.images?.length
-    ? product.images.map((src, index) => ({ src, label: `Image ${index + 1}` }))
-    : emojiViews;
+  // Videos first, then photos; emoji views when there are neither.
+  const gallery = [
+    ...product.videos.map((src, index) => ({ src, video: true, label: `Video ${index + 1}` })),
+    ...product.images.map((src, index) => ({ src, label: `Image ${index + 1}` })),
+  ];
+  const views = gallery.length ? gallery : emojiViews;
+  const current = views[Math.min(activeImage, views.length - 1)];
+
+  // Kit: the products inside it and how much the combo saves.
+  const bySlug = Object.fromEntries(products.map((item) => [item.slug, item]));
+  const kitItems = product.bundleItems
+    .map((item) => ({ ...item, product: bySlug[item.slug] }))
+    .filter((item) => item.product);
+  const kitWorth = kitItems.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  const kitSaving = Math.max(0, kitWorth - product.price);
 
   const related = products
-    .filter((item) => item.id !== product.id)
+    .filter((item) => item.slug !== product.slug)
     .sort(
       (a, b) =>
-        (b.category === product.category) - (a.category === product.category),
+        (b.category === product.category) - (a.category === product.category) || b.inStock - a.inStock,
     )
     .slice(0, 4);
+
+  const tabs = [
+    { key: "description", label: "Description" },
+    ...(product.specs.length ? [{ key: "specs", label: "Specifications" }] : []),
+    ...(product.sizeGuide.length ? [{ key: "size", label: "Size Guide" }] : []),
+  ];
 
   const handleAddToCart = (sourceElement) => {
     addToCart(product, quantity, sourceElement);
@@ -99,10 +156,24 @@ const ProductDetailContent = ({ id }) => {
     navigate("/cart");
   };
 
-  const renderImage = (item, large) =>
-    item.src ? (
-      <img src={item.src} alt={`${product.name} – ${item.label}`} />
-    ) : (
+  const openSizeGuide = () => {
+    setActiveTab("size");
+    document.querySelector(".pd-tabs")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const renderView = (item, large) => {
+    if (item.video) {
+      return large ? (
+        <video key={item.src} src={item.src} controls playsInline autoPlay muted loop />
+      ) : (
+        <span className="pd-thumb-video">
+          <video src={item.src} muted playsInline preload="metadata" />
+          <Play size={18} />
+        </span>
+      );
+    }
+    if (item.src) return <img src={item.src} alt={`${product.name} – ${item.label}`} />;
+    return (
       <span className={`pd-emoji ${item.style} ${large ? "large" : ""}`}>
         {item.style === "view-box" ? (
           <>
@@ -113,6 +184,7 @@ const ProductDetailContent = ({ id }) => {
         )}
       </span>
     );
+  };
 
   return (
     <main className="pd-page" ref={pageRef}>
@@ -122,9 +194,7 @@ const ProductDetailContent = ({ id }) => {
         <ChevronRight size={14} />
         <Link to="/shop">Shop</Link>
         <ChevronRight size={14} />
-        <Link to={`/shop?category=${encodeURIComponent(product.category)}`}>
-          {product.category}
-        </Link>
+        <Link to={`/shop?category=${encodeURIComponent(product.category)}`}>{product.category}</Link>
         <ChevronRight size={14} />
         <span>{product.name}</span>
       </nav>
@@ -133,10 +203,12 @@ const ProductDetailContent = ({ id }) => {
         {/* GALLERY */}
         <div className="pd-gallery">
           <div className={`pd-main-image product-bg-${product.color}`}>
-            {product.badge && (
-              <span className={`pd-badge badge-${product.badgeColor}`}>
-                {product.badge}
-              </span>
+            {!product.inStock ? (
+              <span className="pd-badge badge-soldout">Out of stock</span>
+            ) : product.isKit ? (
+              <span className="pd-badge badge-kit">🎁 Kit</span>
+            ) : (
+              product.badge && <span className={`pd-badge badge-${product.badgeColor}`}>{product.badge}</span>
             )}
 
             <button
@@ -147,25 +219,25 @@ const ProductDetailContent = ({ id }) => {
               <Heart size={22} fill={wishlisted ? "currentColor" : "none"} />
             </button>
 
-            {renderImage(gallery[activeImage], true)}
+            {renderView(current, true)}
 
-            <span className="pd-image-label">{gallery[activeImage].label}</span>
+            <span className="pd-image-label">{current.label}</span>
           </div>
 
-          <div className="pd-thumbs">
-            {gallery.slice(0, 4).map((item, index) => (
-              <button
-                key={item.label}
-                className={`pd-thumb product-bg-${product.color} ${
-                  activeImage === index ? "active" : ""
-                }`}
-                onClick={() => setActiveImage(index)}
-                aria-label={`Show ${item.label}`}
-              >
-                {renderImage(item, false)}
-              </button>
-            ))}
-          </div>
+          {views.length > 1 && (
+            <div className="pd-thumbs">
+              {views.slice(0, 8).map((item, index) => (
+                <button
+                  key={item.src || item.label}
+                  className={`pd-thumb product-bg-${product.color} ${activeImage === index ? "active" : ""}`}
+                  onClick={() => setActiveImage(index)}
+                  aria-label={`Show ${item.label}`}
+                >
+                  {renderView(item, false)}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* INFO */}
@@ -173,75 +245,126 @@ const ProductDetailContent = ({ id }) => {
           <span className="pd-category">{product.category}</span>
           <h1>{product.name}</h1>
 
-          <div className="pd-rating">
-            <span className="pd-stars">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <Star
-                  key={star}
-                  size={18}
-                  fill={star <= Math.round(product.rating) ? "#FFBD00" : "none"}
-                  stroke="#FFBD00"
-                />
-              ))}
-            </span>
-            <strong>{product.rating}</strong>
-            <span>({product.reviews} reviews)</span>
-          </div>
+          {product.rating > 0 && (
+            <div className="pd-rating">
+              <span className="pd-stars">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star
+                    key={star}
+                    size={18}
+                    fill={star <= Math.round(product.rating) ? "#FFBD00" : "none"}
+                    stroke="#FFBD00"
+                  />
+                ))}
+              </span>
+              <strong>{product.rating}</strong>
+              {product.reviews && <span>({product.reviews} reviews)</span>}
+            </div>
+          )}
 
           <div className="pd-price">
             <strong>{formatPrice(product.price)}</strong>
-            <del>{formatPrice(product.oldPrice)}</del>
-            <span>{product.discount}</span>
+            {product.oldPrice > 0 && <del>{formatPrice(product.oldPrice)}</del>}
+            {product.discount && <span>{product.discount}</span>}
           </div>
           <p className="pd-tax">Inclusive of all taxes</p>
 
-          <p className="pd-description">{product.description}</p>
+          {product.ageGroups.length > 0 && (
+            <div className="pd-ages">
+              <span>Suitable for:</span>
+              {product.ageGroups.map((age) => (
+                <Link key={age} to={`/shop?age=${age}`} className="pd-age-chip">
+                  {ageLabel(age)}
+                </Link>
+              ))}
+            </div>
+          )}
 
-          <ul className="pd-features">
-            {product.features.map((feature) => (
-              <li key={feature}>
-                <Check size={17} /> {feature}
-              </li>
-            ))}
-          </ul>
+          <p className="pd-description">{product.shortDescription || product.description}</p>
+
+          {product.features.length > 0 && (
+            <ul className="pd-features">
+              {product.features.map((feature) => (
+                <li key={feature}>
+                  <Check size={17} /> {feature}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {kitItems.length > 0 && (
+            <div className="pd-kit">
+              <strong>
+                <Gift size={18} /> What's in this kit
+              </strong>
+              <ul>
+                {kitItems.map((item) => (
+                  <li key={item.slug}>
+                    <Link to={`/product/${item.slug}`}>
+                      <span className="pd-kit-icon">
+                        <ProductMedia product={item.product} />
+                      </span>
+                      <span className="pd-kit-name">
+                        {item.quantity > 1 && `${item.quantity} × `}
+                        {item.product.name}
+                      </span>
+                      <span className="pd-kit-price">{formatPrice(item.product.price * item.quantity)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {kitSaving > 0 && (
+                <p className="pd-kit-save">
+                  Worth {formatPrice(kitWorth)} separately — <b>you save {formatPrice(kitSaving)}</b> with this combo.
+                </p>
+              )}
+            </div>
+          )}
+
+          {product.sizeGuide.length > 0 && (
+            <button type="button" className="pd-size-link" onClick={openSizeGuide}>
+              <Ruler size={16} /> Size guide
+            </button>
+          )}
 
           {/* QUANTITY + BUTTONS */}
-          <div className="pd-buy">
-            <div className="pd-quantity">
+          {product.inStock ? (
+            <div className="pd-buy">
+              <div className="pd-quantity">
+                <button onClick={() => setQuantity(Math.max(1, quantity - 1))} aria-label="Decrease quantity">
+                  <Minus size={16} />
+                </button>
+                <span>{quantity}</span>
+                <button
+                  onClick={() => setQuantity(Math.min(10, product.stock || 10, quantity + 1))}
+                  aria-label="Increase quantity"
+                >
+                  <Plus size={16} />
+                </button>
+              </div>
+
               <button
-                onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                aria-label="Decrease quantity"
+                className={`pd-add ${added ? "added" : ""}`}
+                onClick={(event) => handleAddToCart(event.currentTarget)}
               >
-                <Minus size={16} />
+                {added ? (
+                  <>
+                    <Check size={18} /> Added to Cart
+                  </>
+                ) : (
+                  <>
+                    <ShoppingCart size={18} /> Add to Cart
+                  </>
+                )}
               </button>
-              <span>{quantity}</span>
-              <button
-                onClick={() => setQuantity(Math.min(10, quantity + 1))}
-                aria-label="Increase quantity"
-              >
-                <Plus size={16} />
+
+              <button className="pd-buy-now" onClick={buyNow}>
+                Buy Now
               </button>
             </div>
-
-            <button
-              className={`pd-add ${added ? "added" : ""}`}
-              onClick={(event) => handleAddToCart(event.currentTarget)}
-            >
-              {added ? (
-                <>
-                  <Check size={18} /> Added to Cart
-                </>
-              ) : (
-                <>
-                  <ShoppingCart size={18} /> Add to Cart
-                </>
-              )}
-            </button>
-
-            <button className="pd-buy-now" onClick={buyNow}>
-              Buy Now
-            </button>
-          </div>
+          ) : (
+            <NotifyMe product={product} />
+          )}
 
           {/* TRUST */}
           <div className="pd-trust">
@@ -268,10 +391,7 @@ const ProductDetailContent = ({ id }) => {
       {/* TABS */}
       <section className="pd-tabs">
         <div className="pd-tab-buttons">
-          {[
-            { key: "description", label: "Description" },
-            { key: "specs", label: "Specifications" },
-          ].map((tab) => (
+          {tabs.map((tab) => (
             <button
               key={tab.key}
               className={activeTab === tab.key ? "active" : ""}
@@ -283,18 +403,7 @@ const ProductDetailContent = ({ id }) => {
         </div>
 
         <div className="pd-tab-content">
-          {activeTab === "description" ? (
-            <>
-              <p>{product.description}</p>
-              <ul className="pd-features">
-                {product.features.map((feature) => (
-                  <li key={feature}>
-                    <Check size={17} /> {feature}
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
+          {activeTab === "specs" ? (
             <table className="pd-specs">
               <tbody>
                 {product.specs.map((spec) => (
@@ -305,40 +414,70 @@ const ProductDetailContent = ({ id }) => {
                 ))}
               </tbody>
             </table>
+          ) : activeTab === "size" ? (
+            <table className="pd-specs pd-size-table">
+              <thead>
+                <tr>
+                  <th>Size</th>
+                  <th>Fits</th>
+                </tr>
+              </thead>
+              <tbody>
+                {product.sizeGuide.map((row) => (
+                  <tr key={row.label}>
+                    <th>{row.label}</th>
+                    <td>{row.value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <>
+              <p style={{ whiteSpace: "pre-line" }}>{product.description}</p>
+              {product.features.length > 0 && (
+                <ul className="pd-features">
+                  {product.features.map((feature) => (
+                    <li key={feature}>
+                      <Check size={17} /> {feature}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
           )}
         </div>
       </section>
 
       {/* RELATED */}
-      <section className="pd-related">
-        <h2>You May Also Like</h2>
-        <span className="pd-underline"></span>
+      {related.length > 0 && (
+        <section className="pd-related">
+          <h2>You May Also Like</h2>
+          <span className="pd-underline"></span>
 
-        <div className="pd-related-grid">
-          {related.map((item) => (
-            <Link
-              to={`/product/${item.id}`}
-              className="pd-related-card"
-              key={item.id}
-            >
-              <div className={`pd-related-image product-bg-${item.color}`}>
-                {item.icon}
-              </div>
-              <div className="pd-related-info">
-                <h3>{item.name}</h3>
-                <div className="pd-related-rating">
-                  <Star size={14} fill="#FFBD00" stroke="#FFBD00" />
-                  {item.rating}
+          <div className="pd-related-grid">
+            {related.map((item) => (
+              <Link to={`/product/${item.slug}`} className="pd-related-card" key={item.slug}>
+                <div className={`pd-related-image product-bg-${item.color}`}>
+                  <ProductMedia product={item} />
                 </div>
-                <div className="pd-related-price">
-                  <strong>{formatPrice(item.price)}</strong>
-                  <del>{formatPrice(item.oldPrice)}</del>
+                <div className="pd-related-info">
+                  <h3>{item.name}</h3>
+                  {item.rating > 0 && (
+                    <div className="pd-related-rating">
+                      <Star size={14} fill="#FFBD00" stroke="#FFBD00" />
+                      {item.rating}
+                    </div>
+                  )}
+                  <div className="pd-related-price">
+                    <strong>{formatPrice(item.price)}</strong>
+                    {item.oldPrice > 0 && <del>{formatPrice(item.oldPrice)}</del>}
+                  </div>
                 </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   );
 };
@@ -349,7 +488,33 @@ const ProductDetailContent = ({ id }) => {
 */
 const ProductDetail = () => {
   const { id } = useParams();
-  return <ProductDetailContent key={id} id={id} />;
+  const { products, loading } = useCatalogue();
+
+  // Old number links (/product/3) move to the product's name address.
+  const oldSlug = /^\d+$/.test(id) ? legacySlug(id) : null;
+  if (oldSlug) return <Navigate to={`/product/${oldSlug}`} replace />;
+
+  const product = products.find((item) => item.slug === id);
+
+  if (!product) {
+    return (
+      <main className="pd-page">
+        <div className="pd-not-found">
+          {loading ? (
+            <p>Loading…</p>
+          ) : (
+            <>
+              <h1>Product not found</h1>
+              <p>This product may have been removed or the link is wrong.</p>
+              <Link to="/shop">Back to Shop</Link>
+            </>
+          )}
+        </div>
+      </main>
+    );
+  }
+
+  return <ProductDetailContent key={product.slug} product={product} products={products} />;
 };
 
 export default ProductDetail;

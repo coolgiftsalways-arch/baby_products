@@ -1,28 +1,32 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  Heart,
-  ShoppingCart,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
-  Star,
   ShieldCheck,
   Award,
   Truck,
   Clock,
   Headphones,
-  Check,
 } from "lucide-react";
 
 import Hero from "../components/Hero";
+import HomeVideos from "../components/HomeVideos";
+import ProductCard from "../components/ProductCard";
 import "../Style/Home.css";
+import "../Style/Catalogue.css";
 
-import { categories, products, formatPrice } from "../data/products";
+import { ageGroups, categories } from "../data/products";
 import { addToCart } from "../utils/cart";
+import { useCatalogue } from "../useCatalogue";
 
 const Home = () => {
   const navigate = useNavigate();
+  const { products } = useCatalogue();
+  const kits = products.filter((product) => product.isKit);
+  // Kits get their own row, so "Trending" shows the single products.
+  const trending = products.filter((product) => !product.isKit);
 
   const [wishlist, setWishlist] = useState([]);
   const [addedProducts, setAddedProducts] = useState([]);
@@ -92,6 +96,30 @@ const Home = () => {
         </div>
       </section>
 
+      {/* SHOP BY AGE */}
+      <section className="home-section">
+        <div className="section-heading">
+          <div>
+            <h2>Shop by Age</h2>
+            <span className="heading-underline"></span>
+          </div>
+        </div>
+
+        <div className="age-grid">
+          {ageGroups.map((age) => (
+            <Link to={`/shop?age=${age.value}`} className={`age-card age-card-${age.color}`} key={age.value}>
+              <span className="age-card-icon">{age.icon}</span>
+              <div>
+                <strong>{age.label}</strong>
+                <span>
+                  {products.filter((product) => product.ageGroups.includes(age.value)).length} products
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* TRENDING PRODUCTS */}
       <section className="home-section trending-section">
         <div className="section-heading">
@@ -104,7 +132,7 @@ const Home = () => {
             <button
               aria-label="Previous products"
               onClick={() =>
-                document.querySelector(".product-grid").scrollBy({
+                document.querySelector(".trending-section .product-grid").scrollBy({
                   left: -350,
                   behavior: "smooth",
                 })
@@ -116,7 +144,7 @@ const Home = () => {
             <button
               aria-label="Next products"
               onClick={() =>
-                document.querySelector(".product-grid").scrollBy({
+                document.querySelector(".trending-section .product-grid").scrollBy({
                   left: 350,
                   behavior: "smooth",
                 })
@@ -128,95 +156,16 @@ const Home = () => {
         </div>
 
         <div className="product-grid">
-          {products.map((product) => (
-            <article className="product-card" key={product.id}>
-              {/* PRODUCT IMAGE */}
-              <div className={`product-image product-image-${product.color}`}>
-                {product.badge && (
-                  <span className={`product-badge badge-${product.badgeColor}`}>
-                    {product.badge}
-                  </span>
-                )}
-
-                <button
-                  className={`wishlist-button ${
-                    wishlist.includes(product.id) ? "wishlisted" : ""
-                  }`}
-                  onClick={() => toggleWishlist(product.id)}
-                  aria-label="Add to wishlist"
-                >
-                  <Heart
-                    size={21}
-                    fill={
-                      wishlist.includes(product.id) ? "currentColor" : "none"
-                    }
-                  />
-                </button>
-
-                {/* CLICK IMAGE -> PRODUCT PAGE */}
-                <Link
-                  to={`/product/${product.id}`}
-                  className="product-emoji product-link"
-                  aria-label={product.name}
-                >
-                  {product.icon}
-                </Link>
-              </div>
-
-              {/* PRODUCT INFORMATION */}
-              <div className="product-info">
-                {/* CLICK NAME -> PRODUCT PAGE */}
-                <h3>
-                  <Link to={`/product/${product.id}`} className="product-link">
-                    {product.name}
-                  </Link>
-                </h3>
-
-                <div className="product-rating">
-                  <Star size={16} fill="#FFBD00" stroke="#FFBD00" />
-                  <strong>{product.rating}</strong>
-                  <span>({product.reviews})</span>
-                </div>
-
-                <div className="product-price">
-                  <strong>{formatPrice(product.price)}</strong>
-                  <del>{formatPrice(product.oldPrice)}</del>
-                </div>
-
-                <span className="discount-label">{product.discount}</span>
-
-                {/* PRODUCT BUTTONS */}
-                <div className="product-actions">
-                  <button
-                    className={`add-cart-button ${
-                      addedProducts.includes(product.id) ? "added" : ""
-                    }`}
-                    onClick={(event) =>
-                      handleAddToCart(product, event.currentTarget)
-                    }
-                  >
-                    {addedProducts.includes(product.id) ? (
-                      <>
-                        <Check size={16} />
-                        Added
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingCart size={16} />
-                        Add to Cart
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    className="buy-now-button"
-                    onClick={() => buyNow(product)}
-                  >
-                    Buy Now
-                  </button>
-                </div>
-              </div>
-            </article>
+          {trending.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              wishlisted={wishlist.includes(product.id)}
+              onWishlist={toggleWishlist}
+              added={addedProducts.includes(product.id)}
+              onAdd={handleAddToCart}
+              onBuy={buyNow}
+            />
           ))}
         </div>
 
@@ -226,6 +175,38 @@ const Home = () => {
           </Link>
         </div>
       </section>
+
+      {/* READY-MADE KITS */}
+      {kits.length > 0 && (
+        <section className="home-section">
+          <div className="section-heading">
+            <div>
+              <h2>Ready-Made Kits &amp; Combos</h2>
+              <span className="heading-underline"></span>
+            </div>
+            <Link to="/shop?kits=1" className="view-all">
+              View All <ArrowRight size={17} />
+            </Link>
+          </div>
+
+          <div className="product-grid kits-grid">
+            {kits.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                wishlisted={wishlist.includes(product.id)}
+                onWishlist={toggleWishlist}
+                added={addedProducts.includes(product.id)}
+                onAdd={handleAddToCart}
+                onBuy={buyNow}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* PRODUCT VIDEOS (Admin → Homepage) */}
+      <HomeVideos />
 
       {/* TRUST BENEFITS */}
       <section className="home-benefits">

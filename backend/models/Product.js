@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { PRODUCT_CATEGORIES, PRODUCT_ICONS } from "../config/store.js";
+import { AGE_GROUPS, PRODUCT_CATEGORIES, PRODUCT_ICONS } from "../config/store.js";
 
 const specSchema = new mongoose.Schema(
   {
@@ -53,11 +53,29 @@ const productSchema = new mongoose.Schema(
 
     // "/api/media/<id>" for uploads, or a full https:// address.
     images: { type: [String], default: [] },
-    // Product videos (Cloudinary https:// addresses)
+    // Product videos: "/videos/<file>" (server's videos folder) or https:// addresses
     videos: { type: [String], default: [] },
     colors: { type: [String], default: [] },
     features: { type: [String], default: [] },
     specs: { type: [specSchema], default: [] },
+
+    // "Shop by age": which ages this product suits (0-6m, 6-12m, 1-3y).
+    ageGroups: { type: [{ type: String, enum: AGE_GROUPS }], default: [] },
+    // Size guide rows for clothing, bottles etc., e.g. "S" -> "0–3 months, up to 6 kg".
+    sizeGuide: { type: [specSchema], default: [] },
+    // A ready-made kit: the products inside it. The kit's own price is the combo price.
+    bundleItems: {
+      type: [
+        new mongoose.Schema(
+          {
+            slug: { type: String, required: true, lowercase: true, trim: true, maxlength: 80 },
+            quantity: { type: Number, default: 1, min: 1, max: 10 },
+          },
+          { _id: false },
+        ),
+      ],
+      default: [],
+    },
 
     stock: {
       type: Number,
@@ -104,6 +122,10 @@ productSchema.methods.toPublic = function toPublic() {
     colors: this.colors,
     features: this.features,
     specs: this.specs.map((spec) => ({ label: spec.label, value: spec.value })),
+    ageGroups: this.ageGroups || [],
+    sizeGuide: (this.sizeGuide || []).map((row) => ({ label: row.label, value: row.value })),
+    bundleItems: (this.bundleItems || []).map((item) => ({ slug: item.slug, quantity: item.quantity })),
+    createdAt: this.createdAt,
     stock: this.stock,
     inStock: this.stock > 0,
     featured: this.featured,

@@ -2,12 +2,13 @@
 import Product from "../models/Product.js";
 import { MEDIA_URL_PATTERN } from "../models/Media.js";
 import { LOCAL_VIDEO_PATTERN } from "../config/videos.js";
-import { PRODUCT_CATEGORIES, PRODUCT_ICONS } from "../config/store.js";
+import { AGE_GROUPS, PRODUCT_CATEGORIES, PRODUCT_ICONS } from "../config/store.js";
 import { env } from "../config/env.js";
 import { badRequest, conflict, notFound } from "../utils/httpError.js";
 import { boolean, integer, isObjectId, line, slugify, stringList, text } from "../utils/validate.js";
 import { CATALOGUE_SORT } from "./productController.js";
 import { deleteUnusedMedia } from "./mediaController.js";
+import { notifyBackInStock } from "./stockAlertController.js";
 
 const MAX_IMAGES = 8;
 
@@ -72,6 +73,30 @@ function cleanSpecs(value) {
     if (label && detail) specs.push({ label, value: detail });
   }
   return specs;
+}
+
+function cleanAgeGroups(value) {
+  if (!Array.isArray(value)) throw badRequest("Age groups must be a list.");
+  return AGE_GROUPS.filter((group) => value.includes(group));
+}
+
+// Products inside a kit: [{ slug, quantity }]. Each must be an existing product.
+async function cleanBundleItems(value, ownSlug) {
+  if (!Array.isArray(value)) throw badRequest("Kit items must be a list.");
+  const items = [];
+  for (const entry of value.slice(0, 12)) {
+    const slug = line(entry?.slug, 80).toLowerCase();
+    if (!slug || slug === ownSlug || items.some((item) => item.slug === slug)) continue;
+    const quantity = integer(entry?.quantity ?? 1, { min: 1, max: 10 }) || 1;
+    items.push({ slug, quantity });
+  }
+  if (items.length) {
+    const found = await Product.find({ slug: { $in: items.map((item) => item.slug) } }).select("slug").lean();
+    const known = new Set(found.map((product) => product.slug));
+    const missing = items.find((item) => !known.has(item.slug));
+    if (missing) throw badRequest(`Kit item "${missing.slug}" isn't a product in the shop.`);
+  }
+  return items;
 }
 
 function cleanPrice(value, label) {
@@ -152,6 +177,8 @@ function cleanProductInput(body) {
   if (has("colors")) data.colors = stringList(body.colors, { maxItems: 12, maxLength: 30 });
   if (has("features")) data.features = stringList(body.features, { maxItems: 12, maxLength: 120 });
   if (has("specs")) data.specs = cleanSpecs(body.specs);
+  if (has("sizeGuide")) data.sizeGuide = cleanSpecs(body.sizeGuide);
+  if (has("ageGroups")) data.ageGroups = cleanAgeGroups(body.ageGroups);
   if (has("shipping")) data.shipping = cleanShipping(body.shipping);
 
   return data;
@@ -197,6 +224,7 @@ export async function listProducts(req, res) {
     products: products.map(toAdmin),
     categories: PRODUCT_CATEGORIES,
     icons: PRODUCT_ICONS,
+    ageGroups: AGE_GROUPS,
     lowStockThreshold: env.store.lowStockThreshold,
   });
 }
@@ -226,6 +254,7 @@ export async function reorderProducts(req, res) {
 // POST /api/admin/products
 export async function createProduct(req, res) {
   const data = cleanProductInput(req.body || {});
+  if (req.body?.bundleItems !== undefined) data.bundleItems = await cleanBundleItems(req.body.bundleItems);
 
   if (!data.name || data.name.length < 2) throw badRequest("Please enter the product name.");
   if (data.price === undefined) throw badRequest("Please enter the selling price.");
@@ -257,6 +286,7 @@ async function findProduct(id) {
 export async function updateProduct(req, res) {
   const product = await findProduct(req.params.id);
   const data = cleanProductInput(req.body || {});
+  if (req.body?.bundleItems !== undefined) data.bundleItems = await cleanBundleItems(req.body.bundleItems, product.slug);
 
   if (data.name !== undefined && data.name.length < 2) throw badRequest("Please enter the product name.");
 
@@ -268,8 +298,14 @@ export async function updateProduct(req, res) {
   // The page address (slug) is deliberately left alone when a product is
   // renamed, so links people have already shared keep working.
   const previousImages = [...product.images];
+  const wasOutOfStock = product.stock <= 0;
   product.set(data);
   await product.save();
+
+  // Back in stock: email everyone who asked to be told (in the background).
+  if (wasOutOfStock && product.stock > 0) {
+    notifyBackInStock(product).catch((error) => console.error("Back-in-stock emails:", error.message));
+  }
 
   const removed = previousImages.filter((url) => !product.images.includes(url));
   if (removed.length) await deleteUnusedMedia(removed);

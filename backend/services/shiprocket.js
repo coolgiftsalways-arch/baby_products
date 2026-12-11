@@ -243,7 +243,7 @@ export function buildOrderPayload(order, { pickupLocation, parcel }) {
       tax: 0, // prices already include GST
     })),
     payment_method: order.payment.method === "cod" ? "COD" : "Prepaid",
-    shipping_charges: order.shippingFee || 0,
+    shipping_charges: (order.shippingFee || 0) + (order.giftWrapFee || 0), // gift wrap counted here
     // The COD advance already paid online is taken off like a discount, so the
     // courier only collects what is still due.
     total_discount: discount + advance,

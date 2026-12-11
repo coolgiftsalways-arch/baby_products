@@ -62,6 +62,10 @@ const Checkout = () => {
   const [error, setError] = useState("");
   const [payOrder, setPayOrder] = useState(null);
   const [refresh, setRefresh] = useState(0);
+  // "Send as a gift" (baby showers etc.)
+  const [gift, setGift] = useState({ isGift: false, wrap: true, message: "", from: "" });
+  const setGiftField = (name, value) => setGift((current) => ({ ...current, [name]: value }));
+  const giftForApi = gift.isGift ? gift : { isGift: false };
   const checkoutKey = useRef(newKey());
 
   const items = useMemo(() => cartToApiItems(cart), [cart]);
@@ -69,7 +73,7 @@ const Checkout = () => {
   // Real prices, stock and payment options from the server.
   useEffect(() => {
     if (!items.length) return;
-    api("/orders/quote", { body: { items, couponCode } })
+    api("/orders/quote", { body: { items, couponCode, gift: { isGift: gift.isGift, wrap: gift.wrap } } })
       .then((data) => {
         setQuote(data);
         setQuoteError("");
@@ -77,7 +81,7 @@ const Checkout = () => {
         else if (!data.options.cod.enabled) setPaymentMethod("upi");
       })
       .catch((err) => setQuoteError(err.message));
-  }, [items, couponCode, refresh]);
+  }, [items, couponCode, refresh, gift.isGift, gift.wrap]);
 
   // Once a valid mobile number is typed, save the cart so the store can follow
   // up from Admin → Abandoned carts if the shopper leaves. Never blocks checkout.
@@ -134,6 +138,7 @@ const Checkout = () => {
           couponCode: couponApplies ? coupon.code : undefined,
           checkoutKey: checkoutKey.current,
           expectedTotal: option?.total,
+          gift: giftForApi,
           customer: {
             firstName: form.firstName,
             lastName: form.lastName,
@@ -304,6 +309,60 @@ const Checkout = () => {
             </div>
           </section>
 
+          <section className="co-card co-gift">
+            <label className="co-gift-toggle">
+              <input
+                type="checkbox"
+                checked={gift.isGift}
+                onChange={(event) => setGiftField("isGift", event.target.checked)}
+              />
+              <span>
+                <strong>🎁 Send as a gift</strong>
+                <small>Perfect for baby showers — enter the parents' address above. No prices in the parcel.</small>
+              </span>
+            </label>
+
+            {gift.isGift && (
+              <div className="co-gift-body">
+                <label className="co-gift-toggle small">
+                  <input
+                    type="checkbox"
+                    checked={gift.wrap}
+                    onChange={(event) => setGiftField("wrap", event.target.checked)}
+                  />
+                  <span>
+                    Gift wrap it{" "}
+                    <em>{quote?.gift?.wrapFee ? `+${formatPrice(quote.gift.wrapFee)}` : "FREE"}</em>
+                  </span>
+                </label>
+
+                <div className="form-group">
+                  <label htmlFor="giftMessage">Gift message (printed on a card)</label>
+                  <textarea
+                    id="giftMessage"
+                    rows={3}
+                    maxLength={300}
+                    placeholder="Congratulations on your little one! 💛"
+                    value={gift.message}
+                    onChange={(event) => setGiftField("message", event.target.value)}
+                  />
+                  <small className="co-gift-count">{gift.message.length}/300</small>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="giftFrom">From</label>
+                  <input
+                    id="giftFrom"
+                    maxLength={80}
+                    placeholder="Your name"
+                    value={gift.from}
+                    onChange={(event) => setGiftField("from", event.target.value)}
+                  />
+                </div>
+              </div>
+            )}
+          </section>
+
           <section className="co-card">
             <h2>Payment Method</h2>
             <p className="co-card-subtitle">Choose how you'd like to pay.</p>
@@ -466,6 +525,12 @@ const Checkout = () => {
             <span>Shipping</span>
             <strong className="summary-free">{option?.shippingFee ? formatPrice(option.shippingFee) : "FREE"}</strong>
           </div>
+          {gift.isGift && gift.wrap && (
+            <div className="summary-row">
+              <span>Gift wrap</span>
+              <strong className="summary-free">{option?.giftWrapFee ? formatPrice(option.giftWrapFee) : "FREE"}</strong>
+            </div>
+          )}
           <div className="summary-divider" />
           <div className="summary-total">
             <span>Total</span>

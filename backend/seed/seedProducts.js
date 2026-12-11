@@ -17,6 +17,19 @@ const raw = [
   ["baby-safety-monitor-door-motion", "Baby Safety Monitor (Door & Motion)", "Safety Gadgets", "shield", 1499, 1999, "", "Alerts you when doors open or there is movement."],
 ];
 
+// "Shop by age" groups for the starter products.
+const AGES = {
+  "wifi-baby-monitor-hd-camera": ["0-6m", "6-12m", "1-3y"],
+  "bottle-warmer": ["0-6m", "6-12m"],
+  "uv-baby-bottle-sterilizer": ["0-6m", "6-12m"],
+  "electric-nasal-aspirator": ["0-6m", "6-12m", "1-3y"],
+  "ergonomic-baby-carrier": ["0-6m", "6-12m", "1-3y"],
+  "rechargeable-baby-night-lamp": ["0-6m", "6-12m", "1-3y"],
+  "leak-proof-feeding-cup": ["6-12m", "1-3y"],
+  "electric-steam-sterilizer": ["0-6m", "6-12m"],
+  "baby-safety-monitor-door-motion": ["6-12m", "1-3y"],
+};
+
 export const STARTER_PRODUCTS = raw.map(
   ([slug, name, category, icon, price, compareAtPrice, label, shortDescription], i) => ({
     slug,
@@ -32,6 +45,7 @@ export const STARTER_PRODUCTS = raw.map(
     stock: 25,
     sortOrder: i + 1,
     featured: i < 4,
+    ageGroups: AGES[slug] || [],
   }),
 );
 

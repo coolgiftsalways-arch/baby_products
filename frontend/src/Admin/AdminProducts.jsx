@@ -60,6 +60,12 @@ function SortableRow({ id, disabled, children }) {
   );
 }
 
+const AGE_GROUPS = [
+  { value: "0-6m", label: "0–6 months" },
+  { value: "6-12m", label: "6–12 months" },
+  { value: "1-3y", label: "1–3 years" },
+];
+
 const emptyForm = {
   name: "",
   sku: "",
@@ -74,6 +80,9 @@ const emptyForm = {
   description: "",
   colors: "",
   features: "",
+  ageGroups: [],
+  sizeGuide: "",
+  bundleItems: [],
   sortOrder: "",
   shipWeight: "",
   shipLength: "",
@@ -161,6 +170,9 @@ const AdminProducts = () => {
       description: product.description || "",
       colors: (product.colors || []).join(", "),
       features: (product.features || []).join("\n"),
+      ageGroups: product.ageGroups || [],
+      sizeGuide: (product.sizeGuide || []).map((row) => `${row.label} = ${row.value}`).join("\n"),
+      bundleItems: (product.bundleItems || []).map((item) => ({ slug: item.slug, quantity: item.quantity })),
       sortOrder: String(product.sortOrder ?? ""),
       shipWeight: product.shipping?.weightKg ? String(product.shipping.weightKg) : "",
       shipLength: product.shipping?.lengthCm ? String(product.shipping.lengthCm) : "",
@@ -290,6 +302,14 @@ const AdminProducts = () => {
       shortDescription: description.split("\n")[0].slice(0, 160),
       colors: form.colors,
       features: form.features,
+      ageGroups: form.ageGroups,
+      // "S = 0–3 months, up to 6 kg" -> { label: "S", value: "0–3 months, up to 6 kg" }
+      sizeGuide: form.sizeGuide
+        .split("\n")
+        .map((row) => row.split(/\s*[=:]\s*/))
+        .filter((parts) => parts.length > 1)
+        .map(([label, ...rest]) => ({ label: label.trim(), value: rest.join(": ").trim() })),
+      bundleItems: form.bundleItems.filter((item) => item.slug),
       shipping: {
         weightKg: form.shipWeight,
         lengthCm: form.shipLength,
@@ -600,6 +620,110 @@ const AdminProducts = () => {
                   <label>SELLING PRICE (₹) *<input type="number" min="0" step="1" name="price" value={form.price} onChange={updateField} placeholder="2299" /></label>
                   <label>COMPARE AT PRICE (₹)<input type="number" min="0" step="1" name="compareAtPrice" value={form.compareAtPrice} onChange={updateField} placeholder="2999" /></label>
                   <label>STOCK QUANTITY *<input type="number" min="0" step="1" name="stock" value={form.stock} onChange={updateField} placeholder="25" /></label>
+                </div>
+
+                <div className="gad-product-form-grid three">
+                  <div className="gad-product-extra">
+                    <span className="gad-product-extra-title">SHOP BY AGE</span>
+                    {AGE_GROUPS.map((age) => (
+                      <label key={age.value} className="gad-product-check">
+                        <input
+                          type="checkbox"
+                          checked={form.ageGroups.includes(age.value)}
+                          onChange={(event) =>
+                            setForm((current) => ({
+                              ...current,
+                              ageGroups: event.target.checked
+                                ? [...current.ageGroups, age.value]
+                                : current.ageGroups.filter((value) => value !== age.value),
+                            }))
+                          }
+                        />
+                        {age.label}
+                      </label>
+                    ))}
+                  </div>
+                  <label>
+                    SIZE GUIDE (one size per line)
+                    <textarea
+                      name="sizeGuide"
+                      value={form.sizeGuide}
+                      onChange={updateField}
+                      rows="3"
+                      placeholder={"S = 0–3 months, up to 6 kg\nM = 3–6 months, 6–8 kg\n150 ml = Newborn"}
+                    />
+                  </label>
+                  <div className="gad-product-extra">
+                    <span className="gad-product-extra-title">KIT / COMBO — PRODUCTS INSIDE</span>
+                    <small style={{ opacity: 0.7 }}>Leave empty for a normal product. The selling price above is the combo price.</small>
+                    {form.bundleItems.map((item, index) => (
+                      <div key={index} className="gad-product-kit-row">
+                        <select
+                          value={item.slug}
+                          onChange={(event) =>
+                            setForm((current) => ({
+                              ...current,
+                              bundleItems: current.bundleItems.map((row, i) => (i === index ? { ...row, slug: event.target.value } : row)),
+                            }))
+                          }
+                        >
+                          <option value="">Choose a product…</option>
+                          {products
+                            .filter((p) => p._id !== editingId && !(p.bundleItems || []).length)
+                            .map((p) => (
+                              <option key={p.slug} value={p.slug}>
+                                {p.name} — {money(p.price)}
+                              </option>
+                            ))}
+                        </select>
+                        <input
+                          type="number"
+                          min="1"
+                          max="10"
+                          value={item.quantity}
+                          aria-label="Quantity"
+                          onChange={(event) =>
+                            setForm((current) => ({
+                              ...current,
+                              bundleItems: current.bundleItems.map((row, i) =>
+                                i === index ? { ...row, quantity: Math.max(1, Math.min(10, Number(event.target.value) || 1)) } : row,
+                              ),
+                            }))
+                          }
+                        />
+                        <button
+                          type="button"
+                          aria-label="Remove"
+                          onClick={() =>
+                            setForm((current) => ({ ...current, bundleItems: current.bundleItems.filter((_, i) => i !== index) }))
+                          }
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                    {form.bundleItems.length < 12 && (
+                      <button
+                        type="button"
+                        className="gad-product-kit-add"
+                        onClick={() => setForm((current) => ({ ...current, bundleItems: [...current.bundleItems, { slug: "", quantity: 1 }] }))}
+                      >
+                        + Add product to kit
+                      </button>
+                    )}
+                    {(() => {
+                      const worth = form.bundleItems.reduce((sum, item) => {
+                        const p = products.find((x) => x.slug === item.slug);
+                        return sum + (p ? p.price * item.quantity : 0);
+                      }, 0);
+                      return worth > 0 ? (
+                        <small>
+                          Worth {money(worth)} separately
+                          {form.price !== "" && Number(form.price) < worth ? ` — customers save ${money(worth - Number(form.price))}` : ""}
+                        </small>
+                      ) : null;
+                    })()}
+                  </div>
                 </div>
 
                 <div className="gad-product-form-grid three">

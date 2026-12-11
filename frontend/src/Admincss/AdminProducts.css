@@ -989,3 +989,85 @@
      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
      outline: 2px solid var(--gad-admin-blue, #171332);
 }
+
+/* Shop by age / size guide / kit fields */
+.gad-product-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+.gad-product-extra-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.gad-product-check {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.gad-product-extra .gad-product-check {
+  justify-content: flex-start;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.gad-product-extra .gad-product-check input {
+  width: 18px !important;
+  height: 18px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  flex: 0 0 18px;
+}
+.gad-product-kit-row {
+  display: grid;
+  grid-template-columns: 1fr 62px 34px;
+  gap: 6px;
+}
+.gad-product-kit-row select,
+.gad-product-kit-row input {
+  min-width: 0;
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.gad-product-kit-row button,
+.gad-product-kit-add {
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.gad-product-kit-add {
+  padding: 8px;
+  font-weight: 700;
+}
+.gad-product-form-grid.three textarea,
+.gad-product-kit-row select,
+.gad-product-kit-row input,
+.gad-product-kit-row button,
+.gad-product-kit-add {
+  width: 100%;
+  min-height: 39px;
+  padding: 9px 10px;
+  border: 1px solid var(--gad-admin-line);
+  border-radius: 12px;
+  background: var(--gad-admin-page);
+  color: var(--gad-admin-text);
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 0;
+  box-sizing: border-box;
+}
+.gad-product-form-grid.three textarea {
+  resize: vertical;
+}

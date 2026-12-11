@@ -26,6 +26,9 @@ const AdminProducts = lazy(() => import("./Admin/AdminProducts"));
 const AdminCoupons = lazy(() => import("./Admin/AdminCoupons"));
 const AdminReviews = lazy(() => import("./Admin/AdminReviews"));
 const AdminAbandoned = lazy(() => import("./Admin/AdminAbandoned"));
+const AdminCustomers = lazy(() => import("./Admin/AdminCustomers"));
+const AdminHomepage = lazy(() => import("./Admin/AdminHomepage"));
+const AdminStockAlerts = lazy(() => import("./Admin/AdminStockAlerts"));
 
 // Public website: navbar, smooth scrolling, page animation and footer.
 function SiteLayout() {
@@ -72,6 +75,9 @@ function App() {
             <Route path="coupons" element={<AdminCoupons />} />
             <Route path="abandoned" element={<AdminAbandoned />} />
             <Route path="reviews" element={<AdminReviews />} />
+            <Route path="customers" element={<AdminCustomers />} />
+            <Route path="homepage" element={<AdminHomepage />} />
+            <Route path="stock-alerts" element={<AdminStockAlerts />} />
           </Route>
         </Routes>
       </Suspense>

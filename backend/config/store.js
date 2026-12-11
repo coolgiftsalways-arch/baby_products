@@ -54,6 +54,14 @@ export const PRODUCT_CATEGORIES = [
   "Other",
 ];
 
+// "Shop by age" groups. A product can be in several.
+export const AGE_GROUPS = ["0-6m", "6-12m", "1-3y"];
+export const AGE_GROUP_LABELS = {
+  "0-6m": "0–6 months",
+  "6-12m": "6–12 months",
+  "1-3y": "1–3 years",
+};
+
 // Line-art used on the storefront when a product has no photo yet.
 export const PRODUCT_ICONS = [
   "camera",
@@ -136,7 +144,10 @@ export const advancePaid = (order) =>
   order?.payment?.method === "cod" && order.payment.advancePaidAt ? order.payment.advance || 0 : 0;
 export const amountDue = (order) => Math.max(0, (order?.total || 0) - advancePaid(order));
 
-export function priceOrder(subtotal, method, couponDiscount = 0) {
+// Gift wrap charge for an order sent as a gift (0 when not wrapped).
+export const giftWrapFor = (wrap) => (wrap ? env.store.giftWrapFee : 0);
+
+export function priceOrder(subtotal, method, couponDiscount = 0, giftWrapFee = 0) {
   const discountPercent =
     method === "upi" ? env.store.upiDiscountPercent : method === "cod" ? env.store.codDiscountPercent : 0;
   const shippingFee = shippingFor(subtotal);
@@ -147,7 +158,7 @@ export function priceOrder(subtotal, method, couponDiscount = 0) {
   let discount = Math.round((afterCoupon * discountPercent) / 100);
   discount = Math.max(0, Math.min(discount, afterCoupon + shippingFee - 1));
 
-  const total = afterCoupon - discount + shippingFee;
+  const total = afterCoupon - discount + shippingFee + giftWrapFee;
   const advance = method === "cod" ? codAdvanceFor(total) : 0;
 
   return {
@@ -156,6 +167,7 @@ export function priceOrder(subtotal, method, couponDiscount = 0) {
     discount,
     discountPercent,
     shippingFee,
+    giftWrapFee,
     total,
     advance, // COD: paid online now
     payNow: method === "cod" ? advance : total,
@@ -232,7 +244,9 @@ export function publicStoreConfig() {
       whatsapp: env.store.supportWhatsapp,
     },
     campaign: activeCampaign(),
+    gift: { wrapFee: env.store.giftWrapFee },
     states: INDIAN_STATES,
     categories: PRODUCT_CATEGORIES,
+    ageGroups: AGE_GROUPS.map((value) => ({ value, label: AGE_GROUP_LABELS[value] })),
   };
 }

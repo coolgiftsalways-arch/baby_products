@@ -118,6 +118,14 @@ const orderSchema = new mongoose.Schema(
     },
     couponDiscount: { type: Number, default: 0, min: 0 },
     shippingFee: { type: Number, default: 0, min: 0 },
+    giftWrapFee: { type: Number, default: 0, min: 0 },
+    // "Send as a gift" (e.g. baby showers): wrap it, add a card, no prices in the parcel.
+    gift: {
+      isGift: { type: Boolean, default: false },
+      wrap: { type: Boolean, default: false },
+      message: { type: String, trim: true, maxlength: 300, default: "" },
+      from: { type: String, trim: true, maxlength: 80, default: "" },
+    },
     total: { type: Number, required: true, min: 1 },
     currency: { type: String, default: "INR" },
 

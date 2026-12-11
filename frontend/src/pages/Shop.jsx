@@ -1,20 +1,15 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import {
-  Heart,
-  ShoppingCart,
-  Star,
-  Check,
-  Search,
-  ChevronRight,
-  PackageSearch,
-} from "lucide-react";
+import { Search, ChevronRight, PackageSearch } from "lucide-react";
 
 import "../Style/Home.css";
 import "../Style/Shop.css";
+import "../Style/Catalogue.css";
 
-import { categories, products, formatPrice } from "../data/products";
+import ProductCard from "../components/ProductCard";
+import { ageGroups, categories } from "../data/products";
 import { addToCart } from "../utils/cart";
+import { useCatalogue } from "../useCatalogue";
 
 const sortOptions = [
   { value: "featured", label: "Featured" },
@@ -22,16 +17,19 @@ const sortOptions = [
   { value: "price-high", label: "Price: High to Low" },
   { value: "rating", label: "Top Rated" },
   { value: "discount", label: "Biggest Discount" },
+  { value: "newest", label: "Newest" },
 ];
 
-const discountPercent = (product) =>
-  Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100);
+const KITS = "Kits & Combos";
 
 const Shop = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const activeCategory = searchParams.get("category") || "All";
+  const { products, loading } = useCatalogue();
+  const activeCategory = searchParams.get("kits") ? KITS : searchParams.get("category") || "All";
+  const activeAge = searchParams.get("age") || "";
+  const ageLabel = ageGroups.find((age) => age.value === activeAge)?.label;
 
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("featured");
@@ -39,27 +37,32 @@ const Shop = () => {
   const [wishlist, setWishlist] = useState([]);
   const [addedProducts, setAddedProducts] = useState([]);
 
-  const setCategory = (name) => {
-    if (name === "All") {
-      setSearchParams({});
-    } else {
-      setSearchParams({ category: name });
-    }
+  // Category and age filters live in the address, so they can be shared.
+  const setFilters = ({ category = activeCategory, age = activeAge }) => {
+    const params = {};
+    if (category === KITS) params.kits = "1";
+    else if (category !== "All") params.category = category;
+    if (age) params.age = age;
+    setSearchParams(params);
   };
+  const setCategory = (name) => setFilters({ category: name });
+  const setAge = (age) => setFilters({ age });
 
   const clearFilters = () => {
-    setCategory("All");
+    setSearchParams({});
     setSearch("");
     setSortBy("featured");
   };
 
-  const visibleProducts = useMemo(() => {
+  const visibleProducts = (() => {
     const term = search.trim().toLowerCase();
 
     const filtered = products.filter((product) => {
-      if (activeCategory !== "All" && product.category !== activeCategory) {
+      if (activeCategory === KITS && !product.isKit) return false;
+      if (activeCategory !== "All" && activeCategory !== KITS && product.category !== activeCategory) {
         return false;
       }
+      if (activeAge && !product.ageGroups.includes(activeAge)) return false;
       if (term && !product.name.toLowerCase().includes(term)) {
         return false;
       }
@@ -70,11 +73,12 @@ const Shop = () => {
     if (sortBy === "price-low") sorted.sort((a, b) => a.price - b.price);
     if (sortBy === "price-high") sorted.sort((a, b) => b.price - a.price);
     if (sortBy === "rating") sorted.sort((a, b) => b.rating - a.rating);
-    if (sortBy === "discount") {
-      sorted.sort((a, b) => discountPercent(b) - discountPercent(a));
-    }
+    if (sortBy === "discount") sorted.sort((a, b) => b.discountPercent - a.discountPercent);
+    if (sortBy === "newest") sorted.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    // Out-of-stock products go last.
+    sorted.sort((a, b) => b.inStock - a.inStock);
     return sorted;
-  }, [activeCategory, search, sortBy]);
+  })();
 
   const toggleWishlist = (id) => {
     setWishlist((previous) =>
@@ -119,11 +123,19 @@ const Shop = () => {
                 <span>{activeCategory}</span>
               </>
             )}
+            {ageLabel && (
+              <>
+                <ChevronRight size={14} />
+                <span>{ageLabel}</span>
+              </>
+            )}
           </nav>
 
           <h1>
             {activeCategory === "All"
-              ? "Shop All Baby Gadgets"
+              ? ageLabel
+                ? `For ${ageLabel}`
+                : "Shop All Baby Gadgets"
               : activeCategory}
           </h1>
           <p>
@@ -144,7 +156,7 @@ const Shop = () => {
 
       {/* CATEGORY PILLS */}
       <section className="shop-categories">
-        {[{ name: "All", icon: "✨" }, ...categories].map((category) => (
+        {[{ name: "All", icon: "✨" }, ...categories, ...(products.some((p) => p.isKit) ? [{ name: KITS, icon: "🎁" }] : [])].map((category) => (
           <button
             key={category.name}
             className={`shop-category-pill ${
@@ -154,6 +166,21 @@ const Shop = () => {
           >
             <span>{category.icon}</span>
             {category.name}
+          </button>
+        ))}
+      </section>
+
+      {/* SHOP BY AGE */}
+      <section className="shop-ages">
+        <span className="shop-ages-label">Shop by age</span>
+        {[{ value: "", label: "All ages", icon: "🍼" }, ...ageGroups].map((age) => (
+          <button
+            key={age.value || "all"}
+            className={`shop-category-pill shop-age-pill ${activeAge === age.value ? "active" : ""}`}
+            onClick={() => setAge(age.value)}
+          >
+            <span>{age.icon}</span>
+            {age.label}
           </button>
         ))}
       </section>
@@ -182,7 +209,11 @@ const Shop = () => {
             </label>
           </div>
 
-          {visibleProducts.length === 0 ? (
+          {loading ? (
+            <div className="shop-empty">
+              <p>Loading products…</p>
+            </div>
+          ) : visibleProducts.length === 0 ? (
             <div className="shop-empty">
               <PackageSearch size={46} />
               <h3>No gadgets match your search</h3>
@@ -192,104 +223,16 @@ const Shop = () => {
           ) : (
             <div className="product-grid shop-product-grid">
               {visibleProducts.map((product) => (
-                <article className="product-card" key={product.id}>
-                  <div
-                    className={`product-image product-image-${product.color}`}
-                  >
-                    {product.badge && (
-                      <span
-                        className={`product-badge badge-${product.badgeColor}`}
-                      >
-                        {product.badge}
-                      </span>
-                    )}
-
-                    <button
-                      className={`wishlist-button ${
-                        wishlist.includes(product.id) ? "wishlisted" : ""
-                      }`}
-                      onClick={() => toggleWishlist(product.id)}
-                      aria-label="Add to wishlist"
-                    >
-                      <Heart
-                        size={21}
-                        fill={
-                          wishlist.includes(product.id)
-                            ? "currentColor"
-                            : "none"
-                        }
-                      />
-                    </button>
-
-                    {/* CLICK IMAGE -> PRODUCT PAGE */}
-                    <Link
-                      to={`/product/${product.id}`}
-                      className="product-emoji product-link"
-                      aria-label={product.name}
-                    >
-                      {product.icon}
-                    </Link>
-                  </div>
-
-                  <div className="product-info">
-                    <span className="shop-product-category">
-                      {product.category}
-                    </span>
-
-                    {/* CLICK NAME -> PRODUCT PAGE */}
-                    <h3>
-                      <Link
-                        to={`/product/${product.id}`}
-                        className="product-link"
-                      >
-                        {product.name}
-                      </Link>
-                    </h3>
-
-                    <div className="product-rating">
-                      <Star size={16} fill="#FFBD00" stroke="#FFBD00" />
-                      <strong>{product.rating}</strong>
-                      <span>({product.reviews})</span>
-                    </div>
-
-                    <div className="product-price">
-                      <strong>{formatPrice(product.price)}</strong>
-                      <del>{formatPrice(product.oldPrice)}</del>
-                    </div>
-
-                    <span className="discount-label">{product.discount}</span>
-
-                    <div className="product-actions">
-                      <button
-                        className={`add-cart-button ${
-                          addedProducts.includes(product.id) ? "added" : ""
-                        }`}
-                        onClick={(event) =>
-                          handleAddToCart(product, event.currentTarget)
-                        }
-                      >
-                        {addedProducts.includes(product.id) ? (
-                          <>
-                            <Check size={16} />
-                            Added
-                          </>
-                        ) : (
-                          <>
-                            <ShoppingCart size={16} />
-                            Add to Cart
-                          </>
-                        )}
-                      </button>
-
-                      <button
-                        className="buy-now-button"
-                        onClick={() => buyNow(product)}
-                      >
-                        Buy Now
-                      </button>
-                    </div>
-                  </div>
-                </article>
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  showCategory
+                  wishlisted={wishlist.includes(product.id)}
+                  onWishlist={toggleWishlist}
+                  added={addedProducts.includes(product.id)}
+                  onAdd={handleAddToCart}
+                  onBuy={buyNow}
+                />
               ))}
             </div>
           )}

@@ -240,7 +240,7 @@ export function buildOrderPayload(order, { withLabel = false, warehouseId = "", 
       tax_title: "IGST",
     })),
     discount: String(discount),
-    shipping: String(order.shippingFee || 0),
+    shipping: String((order.shippingFee || 0) + (order.giftWrapFee || 0)), // gift wrap counted here
     order_total: String(order.total),
     // COD advance already paid online: Shipway takes it off the cash the courier collects.
     ...(advancePaid(order) ? { gift_card_amt: String(advancePaid(order)) } : {}),

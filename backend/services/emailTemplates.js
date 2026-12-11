@@ -184,6 +184,7 @@ function itemsTable(order) {
     ${order.couponDiscount > 0 ? line(`Coupon ${esc(order.coupon?.code || "")}`, `−${rupees(order.couponDiscount)}`, "color:#1d7a3a;") : ""}
     ${order.discount > 0 ? line(`${order.payment?.method === "cod" ? "COD" : "UPI"} discount${order.payment?.discountPercent ? ` (${order.payment.discountPercent}%)` : ""}`, `−${rupees(order.discount)}`, "color:#1d7a3a;") : ""}
     ${line("Shipping", order.shippingFee > 0 ? rupees(order.shippingFee) : "FREE")}
+    ${order.gift?.wrap ? line("Gift wrap", order.giftWrapFee > 0 ? rupees(order.giftWrapFee) : "FREE") : ""}
     ${advancePaid(order) && order.payment?.status !== "paid" ? line("Order total", rupees(order.total)) + line("Paid online (advance)", `−${rupees(advancePaid(order))}`, "color:#1d7a3a;") : ""}
     <tr><td style="padding:12px 0 0;border-top:2px solid ${COLORS.black};font-size:17px;font-weight:700;">${order.payment?.method === "cod" && order.payment?.status !== "paid" ? "To pay on delivery" : "Total"}</td>
         <td align="right" style="padding:12px 0 0;border-top:2px solid ${COLORS.black};font-size:17px;font-weight:700;white-space:nowrap;">${rupees(order.payment?.method === "cod" && order.payment?.status !== "paid" ? amountDue(order) : order.total)}</td></tr>
@@ -202,6 +203,7 @@ function infoPanel(order, { showDelivery = true } = {}) {
         <strong>${esc(customerName(order))}</strong><br>
         ${addressLines(order).map(esc).join("<br>")}<br>
         +91 ${esc(order.customer?.phone)}
+        ${order.gift?.isGift ? `<div style="height:12px;line-height:12px;">&nbsp;</div>${label("Sent as a gift")}${order.gift.wrap ? "Gift wrapped. " : ""}No prices in the parcel.${order.gift.message ? `<br><em>&ldquo;${esc(order.gift.message)}&rdquo;</em>` : ""}${order.gift.from ? `<br>&mdash; ${esc(order.gift.from)}` : ""}` : ""}
       </td>
       <td valign="top" width="50%" style="padding:16px 18px 16px 8px;font-size:13px;line-height:1.6;">
         ${label("Payment")}
@@ -225,6 +227,8 @@ function textSummary(order) {
     order.couponDiscount > 0 ? `Coupon ${order.coupon?.code}: -${rupees(order.couponDiscount)}` : "",
     order.discount > 0 ? `UPI discount: -${rupees(order.discount)}` : "",
     `Shipping: ${order.shippingFee > 0 ? rupees(order.shippingFee) : "FREE"}`,
+    order.gift?.wrap ? `Gift wrap: ${order.giftWrapFee > 0 ? rupees(order.giftWrapFee) : "FREE"}` : "",
+    order.gift?.isGift ? `Sent as a gift${order.gift.message ? ` — card: "${order.gift.message}"` : ""}` : "",
     `Total: ${rupees(order.total)}`,
     `Payment: ${paymentLine(order)}`,
   ].filter((entry) => entry !== "");
@@ -534,4 +538,20 @@ export function testEmail() {
     html,
     text: `Email is working. ${env.store.name} is ready to send order confirmations.`,
   };
+}
+
+// ---------- back in stock ----------
+
+export function backInStockEmail(product, site = env.clientUrl) {
+  const url = `${String(site).replace(/\/+$/, "")}/product/${product.slug}`;
+  const html = layout({
+    preheader: `${product.name} is available again.`,
+    eyebrow: "Back in stock",
+    title: "It's back!",
+    intro: `Good news — <strong>${esc(product.name)}</strong> is back in stock. Stock is limited, so grab yours before it sells out again.`,
+    body: `<p style="margin:0 0 22px;font-size:20px;font-weight:700;">${esc(product.name)} &nbsp;·&nbsp; ${rupees(product.price)}</p>${button("Shop now", url)}`,
+    footerNote: "You're getting this because you asked us to tell you when this product is back in stock.",
+  });
+  const text = `${product.name} is back in stock (${rupees(product.price)}).\nShop now: ${url}`;
+  return { subject: `Back in stock: ${product.name} | ${env.store.name}`, html, text };
 }

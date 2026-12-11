@@ -107,6 +107,8 @@ export const env = {
     paymentWindowMinutes: clamp(int("PAYMENT_WINDOW_MINUTES", 30), 16, 24 * 60),
     maxQuantityPerItem: clamp(int("MAX_QUANTITY_PER_ITEM", 10), 1, 100),
     lowStockThreshold: clamp(int("LOW_STOCK_THRESHOLD", 5), 0, 1000),
+    // Gift wrap at checkout ("Send as a gift"). 0 = free gift wrap.
+    giftWrapFee: clamp(int("GIFT_WRAP_FEE", 49), 0, 100000),
   },
 
   // Prepaid (UPI) offer campaign — e.g. "50% off + surprise gift + ₹500 voucher".

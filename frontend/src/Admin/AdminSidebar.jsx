@@ -14,6 +14,9 @@ import {
   X,
   LogOut,
   Baby,
+  Users,
+  BellRing,
+  Film,
 } from "lucide-react";
 
 import { adminFetch, logout } from "./api";
@@ -78,6 +81,11 @@ const AdminSidebar = () => {
       icon: Package,
     },
     {
+      name: "Customers",
+      path: "/admin/customers",
+      icon: Users,
+    },
+    {
       name: "Coupons",
       path: "/admin/coupons",
       icon: TicketPercent,
@@ -91,6 +99,16 @@ const AdminSidebar = () => {
       name: "Reviews",
       path: "/admin/reviews",
       icon: Star,
+    },
+    {
+      name: "Stock alerts",
+      path: "/admin/stock-alerts",
+      icon: BellRing,
+    },
+    {
+      name: "Homepage",
+      path: "/admin/homepage",
+      icon: Film,
     },
   ];
 

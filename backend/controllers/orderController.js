@@ -12,10 +12,11 @@ import {
   isUpiAvailable,
   activeCampaign,
   priceOrder,
+  giftWrapFor,
 } from "../config/store.js";
 import { HttpError, badRequest, conflict, notFound } from "../utils/httpError.js";
 import { normalizeOrderNumber } from "../utils/orderNumber.js";
-import { email, integer, isObjectId, line, phone, pincode } from "../utils/validate.js";
+import { email, integer, isObjectId, line, phone, pincode, text } from "../utils/validate.js";
 import * as razorpay from "../services/razorpay.js";
 import { checkCoupon, couponDiscountFor } from "../services/couponService.js";
 import * as shipway from "../services/shipway.js";
@@ -165,6 +166,7 @@ const toOrderItem = ({ product, color, quantity }) => ({
 // The cart and checkout pages call this to show live prices, stock and totals.
 export async function quote(req, res) {
   const { lines, problems, subtotal } = await resolveCart(req.body?.items, { strict: false });
+  const gift = cleanGift(req.body?.gift);
 
   // Optional coupon: checked here so the checkout page can show it straight away.
   const { coupon, error: couponError } = await checkCoupon(req.body?.couponCode, { subtotal });
@@ -186,6 +188,7 @@ export async function quote(req, res) {
       subtotal,
       method,
       coupon && (coupon.paymentMethod === "any" || coupon.paymentMethod === method) ? couponDiscount : 0,
+      giftWrapFor(gift.wrap),
     );
 
   res.set("Cache-Control", "no-store");
@@ -217,6 +220,7 @@ export async function quote(req, res) {
       cod: { enabled: isCodAvailable(), ...optionPrice("cod") },
     },
     campaign: activeCampaign(),
+    gift: { ...gift, wrapFee: env.store.giftWrapFee },
   });
 }
 
@@ -229,6 +233,17 @@ function cleanCustomer(raw = {}) {
     // Left as typed when invalid so the model can answer with a clear message.
     email: email(raw.email) || line(raw.email, 254).toLowerCase(),
     phone: phone(raw.phone) || line(raw.phone, 20),
+  };
+}
+
+// "Send as a gift": gift wrap only applies to gift orders.
+function cleanGift(raw) {
+  const isGift = raw?.isGift === true;
+  return {
+    isGift,
+    wrap: isGift && raw?.wrap === true,
+    message: isGift ? text(raw?.message, 300) : "",
+    from: isGift ? line(raw?.from, 80) : "",
   };
 }
 
@@ -268,6 +283,8 @@ function checkoutResponse(order) {
     couponDiscount: order.couponDiscount || 0,
     discountPercent: order.payment.discountPercent,
     shippingFee: order.shippingFee,
+    giftWrapFee: order.giftWrapFee || 0,
+    gift: order.gift?.isGift ? order.gift : null,
     total: order.total,
     delivery: order.delivery,
     advance: order.payment.advance || 0,
@@ -336,6 +353,7 @@ export async function checkout(req, res) {
   const { lines, subtotal } = await resolveCart(body.items, { strict: true });
   const items = lines.map(toOrderItem);
   const customer = cleanCustomer(body.customer);
+  const gift = cleanGift(body.gift);
 
   let coupon = null;
   if (body.couponCode) {
@@ -344,7 +362,7 @@ export async function checkout(req, res) {
     coupon = result.coupon;
   }
 
-  const price = priceOrder(subtotal, method, couponDiscountFor(coupon, subtotal));
+  const price = priceOrder(subtotal, method, couponDiscountFor(coupon, subtotal), giftWrapFor(gift.wrap));
 
   // The shopper agreed to the total on their screen. If a price changed since
   // the page loaded, show them the new total instead of charging it silently.
@@ -366,6 +384,8 @@ export async function checkout(req, res) {
     coupon: coupon ? { code: coupon.code, description: coupon.description } : undefined,
     couponDiscount: price.couponDiscount,
     shippingFee: price.shippingFee,
+    giftWrapFee: price.giftWrapFee,
+    gift,
     total: price.total,
     payment: { method, status: "pending", discountPercent: price.discountPercent, advance: price.advance },
     delivery: price.delivery,
@@ -660,6 +680,8 @@ function publicOrder(order, { includeEmail = false } = {}) {
     couponCode: order.coupon?.code || "",
     couponDiscount: order.couponDiscount || 0,
     shippingFee: order.shippingFee,
+    giftWrapFee: order.giftWrapFee || 0,
+    isGift: Boolean(order.gift?.isGift),
     total: order.total,
     items: order.items.map((item) => ({
       name: item.name,

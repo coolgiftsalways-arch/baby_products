@@ -709,8 +709,23 @@ function OrderDrawer({ id, onClose, onChanged }) {
               {order.couponDiscount > 0 && <div><span>Coupon {order.coupon?.code}</span><strong>−{money(order.couponDiscount)}</strong></div>}
               {order.discount > 0 && <div><span>{order.payment?.method === "cod" ? "COD" : "UPI"} discount{order.payment?.discountPercent ? ` (${order.payment.discountPercent}%)` : ""}</span><strong>−{money(order.discount)}</strong></div>}
               <div><span>Shipping</span><strong>{order.shippingFee ? money(order.shippingFee) : "FREE"}</strong></div>
+              {order.gift?.wrap && <div><span>Gift wrap</span><strong>{order.giftWrapFee ? money(order.giftWrapFee) : "FREE"}</strong></div>}
               <div className="grand-total"><span>ORDER TOTAL</span><strong>{money(order.total)}</strong></div>
             </section>
+
+            {order.gift?.isGift && (
+              <section className="gad-order-detail-section">
+                <h3>🎁 SEND AS A GIFT</h3>
+                <div className="gad-order-meta-row"><span>Gift wrap</span><strong>{order.gift.wrap ? "Yes — wrap it" : "No"}</strong></div>
+                <div className="gad-order-meta-row"><span>Prices in parcel</span><strong>Don't include an invoice with prices</strong></div>
+                {order.gift.from && <div className="gad-order-meta-row"><span>From</span><strong>{order.gift.from}</strong></div>}
+                {order.gift.message && (
+                  <p style={{ margin: "10px 0 0", padding: 12, borderRadius: 8, border: "1px dashed currentColor", whiteSpace: "pre-wrap" }}>
+                    Gift card: “{order.gift.message}”
+                  </p>
+                )}
+              </section>
+            )}
 
             <section className="gad-order-detail-section">
               <h3>INTERNAL NOTE</h3>

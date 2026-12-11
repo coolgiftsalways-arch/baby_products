@@ -63,6 +63,12 @@ import {
 } from "../controllers/reviewController.js";
 
 import { listAbandoned, updateAbandoned } from "../controllers/abandonedController.js";
+import {
+  deleteStockAlert,
+  listStockAlerts,
+  markStockAlert,
+  sendStockAlerts,
+} from "../controllers/stockAlertController.js";
 
 const router = Router();
 
@@ -119,6 +125,11 @@ router.get("/reviews", adminListReviews);
 router.post("/reviews", adminCreateReview);
 router.patch("/reviews/:id", adminUpdateReview);
 router.delete("/reviews/:id", adminDeleteReview);
+
+router.get("/stock-alerts", listStockAlerts);
+router.post("/stock-alerts/:productId/notify", sendStockAlerts);
+router.patch("/stock-alerts/request/:id", markStockAlert);
+router.delete("/stock-alerts/request/:id", deleteStockAlert);
 
 router.get("/homepage", getHomepageAdmin);
 router.put("/homepage", saveHomepage);
