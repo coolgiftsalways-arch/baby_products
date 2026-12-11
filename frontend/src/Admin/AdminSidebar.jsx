@@ -17,6 +17,7 @@ import {
   Users,
   BellRing,
   Film,
+  Settings,
 } from "lucide-react";
 
 import { adminFetch, logout } from "./api";
@@ -109,6 +110,11 @@ const AdminSidebar = () => {
       name: "Homepage",
       path: "/admin/homepage",
       icon: Film,
+    },
+    {
+      name: "Settings",
+      path: "/admin/settings",
+      icon: Settings,
     },
   ];
 

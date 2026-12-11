@@ -8,6 +8,7 @@ import { startPaymentSweep } from "./services/paymentSweep.js";
 import { startTrackingSweep } from "./services/trackingSweep.js";
 import { backgroundIdle } from "./services/background.js";
 import { seedIfEmpty } from "./seed/seedProducts.js";
+import { loadSettings, startSettingsRefresh } from "./services/settings.js";
 
 // Some hosts hand over a socket path in PORT instead of a port number.
 const rawPort = String(process.env.PORT || "");
@@ -30,14 +31,22 @@ async function main() {
   }
 
   await seedIfEmpty();
+  // Admin → Settings (saved in the database) on top of the environment variables.
+  await loadSettings();
+  const stopSettings = startSettingsRefresh();
 
   const server = createApp().listen(listenOn, () => console.log(`Server running on ${listenOn}`));
+  // Big video uploads can take longer than Node's default 5-minute request
+  // limit, so don't cut requests off by total time (headersTimeout still
+  // stops clients that never finish sending their headers).
+  server.requestTimeout = 0;
   const stopSweep = startPaymentSweep();
   const stopTracking = startTrackingSweep();
 
   const shutdown = async () => {
     stopSweep();
     stopTracking();
+    stopSettings();
     server.close();
     await backgroundIdle();
     await mongoose.disconnect();

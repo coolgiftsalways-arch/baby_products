@@ -57,7 +57,6 @@ const AdminHomepage = () => {
       for (const [index, file] of files.entries()) {
         if (videos.length >= MAX_VIDEOS) break;
         if (!file.type.startsWith("video/")) throw new Error(`${file.name} isn't a video.`);
-        if (file.size > 100 * 1024 * 1024) throw new Error(`${file.name} is over 100 MB.`);
         setProgress(`${index + 1}/${files.length} · 0`);
         const url = await uploadVideo(file, (pct) => setProgress(`${index + 1}/${files.length} · ${pct}`));
         videos = [...videos, { url, caption: "", productSlug: "" }];
@@ -118,7 +117,7 @@ const AdminHomepage = () => {
           <div>
             <span className="gad-products-eyebrow">VIDEOS ({data.videos.length}/{MAX_VIDEOS})</span>
             <h2>HOMEPAGE <span>VIDEOS.</span></h2>
-            <p>Vertical phone videos (9:16) look best. MP4, up to 100 MB each. Only upload videos you own or have permission to use.</p>
+            <p>Vertical phone videos (9:16) look best. MP4, any size. Only upload videos you own or have permission to use.</p>
           </div>
           <button type="button" className="gad-products-add" disabled={progress !== null || data.videos.length >= MAX_VIDEOS} onClick={() => inputRef.current?.click()}>
             <Plus size={17} /> {progress !== null ? `UPLOADING ${progress}%` : "ADD VIDEOS"}

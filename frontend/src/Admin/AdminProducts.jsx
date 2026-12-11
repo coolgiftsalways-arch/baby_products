@@ -260,7 +260,6 @@ const AdminProducts = () => {
     event.target.value = "";
     if (!file) return;
     if (!file.type.startsWith("video/")) return setFormError("Please choose a video file (MP4, MOV or WebM).");
-    if (file.size > 100 * 1024 * 1024) return setFormError("That video is over 100 MB. Please compress it first.");
 
     setVideoProgress(0);
     setFormError("");
@@ -762,7 +761,7 @@ const AdminProducts = () => {
                 </div>
 
                 <div className="gad-product-image-field" style={{ marginTop: 6 }}>
-                  <span>PRODUCT VIDEOS ({form.videos.length}/4) — MP4, MOV or WebM, up to 100 MB</span>
+                  <span>PRODUCT VIDEOS ({form.videos.length}/4) — MP4, MOV or WebM, any size</span>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 8 }}>
                     {form.videos.map((url) => (
                       <span key={url} style={{ position: "relative" }}>

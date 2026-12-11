@@ -63,6 +63,7 @@ import {
 } from "../controllers/reviewController.js";
 
 import { listAbandoned, updateAbandoned } from "../controllers/abandonedController.js";
+import { getSettings, updateSettings } from "../controllers/settingsController.js";
 import {
   deleteStockAlert,
   listStockAlerts,
@@ -130,6 +131,9 @@ router.get("/stock-alerts", listStockAlerts);
 router.post("/stock-alerts/:productId/notify", sendStockAlerts);
 router.patch("/stock-alerts/request/:id", markStockAlert);
 router.delete("/stock-alerts/request/:id", deleteStockAlert);
+
+router.get("/settings", getSettings);
+router.put("/settings", updateSettings);
 
 router.get("/homepage", getHomepageAdmin);
 router.put("/homepage", saveHomepage);

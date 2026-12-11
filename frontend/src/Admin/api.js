@@ -62,8 +62,39 @@ export async function uploadToCloudinary(file, kind, onProgress) {
     return null; // not configured
   }
 
+  const endpoint = `https://api.cloudinary.com/v1_1/${sign.cloudName}/${kind}/upload`;
+
+  // Cloudinary refuses single uploads over 100 MB, so bigger files are sent
+  // in 20 MB pieces (Cloudinary's "chunked upload") and joined on their side.
+  let url = null;
+  if (file.size <= CHUNK_SIZE) {
+    url = await sendToCloudinary(endpoint, sign, file, null, (pct) => onProgress?.(pct));
+    if (!url) throw new Error("Upload to Cloudinary failed.");
+    return url;
+  }
+
+  const uploadId = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  for (let start = 0; start < file.size; start += CHUNK_SIZE) {
+    const end = Math.min(start + CHUNK_SIZE, file.size);
+    const headers = {
+      "X-Unique-Upload-Id": uploadId,
+      "Content-Range": `bytes ${start}-${end - 1}/${file.size}`,
+    };
+    url = await sendToCloudinary(endpoint, sign, file.slice(start, end), headers, (pct) =>
+      onProgress?.(Math.round(((start + ((end - start) * pct) / 100) / file.size) * 100)),
+    );
+  }
+  if (!url) throw new Error("Upload to Cloudinary failed.");
+  return url;
+}
+
+const CHUNK_SIZE = 20 * 1024 * 1024; // 20 MB
+
+// Sends one file (or one piece of it) to Cloudinary. Resolves with the
+// https:// address once Cloudinary has the whole file, otherwise with null.
+function sendToCloudinary(endpoint, sign, blob, headers, onProgress) {
   const body = new FormData();
-  body.append("file", file);
+  body.append("file", blob);
   body.append("api_key", sign.apiKey);
   body.append("timestamp", sign.timestamp);
   body.append("signature", sign.signature);
@@ -72,9 +103,10 @@ export async function uploadToCloudinary(file, kind, onProgress) {
   // XMLHttpRequest (not fetch) so big videos can show upload progress.
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", `https://api.cloudinary.com/v1_1/${sign.cloudName}/${kind}/upload`);
+    xhr.open("POST", endpoint);
+    for (const [name, value] of Object.entries(headers || {})) xhr.setRequestHeader(name, value);
     xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable && onProgress) onProgress(Math.round((event.loaded / event.total) * 100));
+      if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100));
     };
     xhr.onload = () => {
       let data = {};
@@ -83,7 +115,7 @@ export async function uploadToCloudinary(file, kind, onProgress) {
       } catch {
         /* keep empty */
       }
-      if (xhr.status >= 200 && xhr.status < 300 && data.secure_url) resolve(data.secure_url);
+      if (xhr.status >= 200 && xhr.status < 300) resolve(data.secure_url || null);
       else reject(new Error(data.error?.message || "Upload to Cloudinary failed."));
     };
     xhr.onerror = () => reject(new Error("Upload failed — check your internet connection."));

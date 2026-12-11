@@ -77,7 +77,6 @@ export function uploadMedia(req, res, next) {
 }
 
 // ---------- VIDEOS (saved as files in the server's videos folder) ----------
-const MAX_VIDEO_BYTES = 100 * 1024 * 1024; // 100 MB
 const VIDEO_EXTENSIONS = { "video/mp4": ".mp4", "video/quicktime": ".mov", "video/webm": ".webm" };
 
 // Checks the file's first bytes: MP4/MOV have "ftyp" at byte 4, WebM starts 1A 45 DF A3.
@@ -95,7 +94,8 @@ const videoUpload = multer({
     filename: (req, file, done) =>
       done(null, `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${VIDEO_EXTENSIONS[file.mimetype]}`),
   }),
-  limits: { fileSize: MAX_VIDEO_BYTES, files: 1, fields: 5 },
+  // No size limit on videos — only one file per upload.
+  limits: { files: 1, fields: 5 },
   fileFilter: (req, file, done) => done(null, Boolean(VIDEO_EXTENSIONS[file.mimetype])),
 });
 
@@ -110,11 +110,7 @@ export function uploadVideo(req, res, next) {
   videoUpload.single("video")(req, res, (error) => {
     try {
       if (error) {
-        throw badRequest(
-          error.code === "LIMIT_FILE_SIZE"
-            ? "That video is over 100 MB. Please compress it first."
-            : "The video could not be uploaded. Please try again.",
-        );
+        throw badRequest("The video could not be uploaded. Please try again.");
       }
       if (!req.file) throw badRequest("Please choose an MP4, MOV or WebM video.");
 

@@ -242,6 +242,17 @@ export function publicStoreConfig() {
       email: env.store.supportEmail,
       phone: env.store.supportPhone,
       whatsapp: env.store.supportWhatsapp,
+      instagram: env.site?.instagram || "",
+      facebook: env.site?.facebook || "",
+      youtube: env.site?.youtube || "",
+    },
+    // Website text from Admin → Settings
+    site: {
+      announcement: env.site?.announcement || "",
+      heroBadge: env.site?.heroBadge ?? "",
+      heroTitle: env.site?.heroTitle ?? "",
+      heroText: env.site?.heroText ?? "",
+      heroButton: env.site?.heroButton || "Shop Now",
     },
     campaign: activeCampaign(),
     gift: { wrapFee: env.store.giftWrapFee },

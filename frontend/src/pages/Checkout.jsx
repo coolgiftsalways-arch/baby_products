@@ -25,6 +25,7 @@ import {
   imageUrl,
 } from "../shopApi";
 import { STATES } from "../data/indianStates";
+import SavingsCelebration from "../components/SavingsCelebration";
 import "../Style/Checkout.css";
 
 // One key per checkout attempt, so a double-click never creates two orders.
@@ -58,6 +59,8 @@ const Checkout = () => {
   const [couponInput, setCouponInput] = useState("");
   const [couponCode, setCouponCode] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("upi");
+  // Each bump plays the full-screen "you saved" confetti again (0 = not showing).
+  const [celebration, setCelebration] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [payOrder, setPayOrder] = useState(null);
@@ -94,10 +97,33 @@ const Checkout = () => {
     return () => clearTimeout(timer);
   }, [phone, firstName, lastName, email, city, state, items]);
 
+  // Meta Pixel: InitiateCheckout once, with the server-confirmed total.
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (checkoutTracked.current || !cart.length || !quote) return;
+    checkoutTracked.current = true;
+    try {
+      if (typeof window.fbq !== "function") return;
+      const ids = cart.map((item) => String(item.slug));
+      window.fbq("track", "InitiateCheckout", {
+        content_ids: ids,
+        content_type: "product",
+        num_items: cart.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0),
+        value: Number(quote.options?.upi?.total ?? quote.options?.cod?.total) || 0,
+        currency: "INR",
+      });
+    } catch {
+      /* never let tracking break checkout */
+    }
+  }, [cart, quote]);
+
   const coupon = quote?.coupon;
   const couponApplies =
     coupon?.code && (coupon.paymentMethod === "any" || coupon.paymentMethod === paymentMethod);
   const option = quote?.options?.[paymentMethod];
+
+  // What paying online saves (shown in the congrats banner and the confetti popup).
+  const upiSaving = quote?.options?.upi?.enabled ? quote.options.upi.discount || 0 : 0;
 
   const handleChange = (event) => {
     const { name } = event.target;
@@ -373,7 +399,10 @@ const Checkout = () => {
                   type="radio"
                   name="paymentMethod"
                   checked={paymentMethod === "upi"}
-                  onChange={() => setPaymentMethod("upi")}
+                  onChange={() => {
+                    setPaymentMethod("upi");
+                    if (quote.options.upi.discount > 0) setCelebration((n) => n + 1);
+                  }}
                 />
                 <span className="pay-option-icon upi">
                   <Smartphone size={24} />
@@ -401,6 +430,18 @@ const Checkout = () => {
                   {quote.campaign.voucher && (
                     <small>🎟️ A {formatPrice(quote.campaign.voucher.amount)} voucher for your next order</small>
                   )}
+                </span>
+              </div>
+            )}
+
+            {paymentMethod === "upi" && upiSaving > 0 && (
+              <div className="upi-congrats" role="status" key={celebration}>
+                <span className="upi-congrats-icon" aria-hidden="true">
+                  🎉
+                </span>
+                <span>
+                  <strong>Congrats! You've saved {quote.options.upi.discountPercent}% on this order</strong>
+                  <small>That's {formatPrice(upiSaving)} off — just for paying online 💛</small>
                 </span>
               </div>
             )}
@@ -559,6 +600,14 @@ const Checkout = () => {
           <p className="summary-secure">🔒 Payments are processed securely by Razorpay</p>
         </aside>
       </form>
+      {celebration > 0 && upiSaving > 0 && (
+        <SavingsCelebration
+          key={celebration}
+          amount={formatPrice(upiSaving)}
+          percent={quote.options.upi.discountPercent}
+          onDone={() => setCelebration(0)}
+        />
+      )}
     </main>
   );
 };
