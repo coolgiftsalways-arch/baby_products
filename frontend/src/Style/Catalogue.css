@@ -14,6 +14,29 @@
      display: block;
 }
 
+/* Home page cards: tall 3:4 box (like the Shop page), so phone videos are
+   not cut down to a thin strip, and every card in a row is the same height. */
+.product-grid .product-image {
+  height: auto;
+  aspect-ratio: 3 / 4;
+}
+
+.product-grid .product-image .product-media-container {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-grid .product-image .product-media-container > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
 .product-card:hover .product-image.has-media .product-emoji {
      transform: scale(1.04);
 }

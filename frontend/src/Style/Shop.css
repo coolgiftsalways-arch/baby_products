@@ -513,8 +513,9 @@
 }
 
 /* ==========================================
-   PRODUCT MEDIA - NO CROPPING
-   COMPLETE VIDEO VISIBLE FROM ALL SIDES
+   PRODUCT MEDIA - TALL CARD
+   Portrait (3:4) box so phone videos show
+   almost in full, like the Gadgets shop.
 ========================================== */
 
 .shop-page .shop-product-grid .product-image {
@@ -538,9 +539,32 @@
      justify-content: center;
      width: 100%;
      height: auto !important;
-     aspect-ratio: 4 / 3;
+     aspect-ratio: 3 / 4;
      overflow: hidden;
      background: #faf7f2;
+}
+
+.shop-page .shop-product-grid .product-media-container > a {
+     display: block;
+     width: 100%;
+     height: 100%;
+}
+
+/* No photo or video yet: centre the emoji in the tall box */
+.shop-page .shop-product-grid .product-media-container > a:not(:has(.product-media)) {
+     display: flex;
+     align-items: center;
+     justify-content: center;
+}
+
+.shop-page .shop-product-grid .product-fallback {
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     width: 100%;
+     height: 100%;
+     font-size: 90px;
+     line-height: 1;
 }
 
 /* Video itself */
@@ -553,7 +577,7 @@
      height: 100% !important;
      max-width: 100%;
      max-height: 100%;
-     object-fit: contain !important;
+     object-fit: cover !important;
      object-position: center center !important;
      background: #faf7f2;
 }
@@ -567,7 +591,7 @@
      height: 100%;
      max-width: 100%;
      max-height: 100%;
-     object-fit: contain !important;
+     object-fit: cover !important;
      object-position: center center !important;
      background: #faf7f2;
 }
@@ -1001,7 +1025,7 @@
      }
 
      .shop-page .shop-product-grid .product-media-container {
-          aspect-ratio: 4 / 3;
+          aspect-ratio: 3 / 4;
      }
 
      .shop-bottom-note {
