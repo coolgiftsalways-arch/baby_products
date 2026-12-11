@@ -1,6 +1,7 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { Heart, ShoppingCart, Star, Check, BellRing } from "lucide-react";
+import { Heart, ShoppingCart, Star, Check, BellRing, Play, Pause, Zap } from "lucide-react";
 
 import { formatPrice } from "../data/products";
 
@@ -17,8 +18,8 @@ export function ProductMedia({ product, className = "" }) {
         poster={product.images?.[0] || undefined}
         muted
         loop
+        autoPlay
         playsInline
-        controls
         preload="metadata"
         controlsList="nodownload"
       />
@@ -37,6 +38,70 @@ export function ProductMedia({ product, className = "" }) {
   }
 
   return <div className="product-fallback">{product.icon}</div>;
+}
+
+// Card video: plays by itself (muted, looping) while it is on screen and
+// pauses when scrolled away, like the Gadgets shop. The round button pauses
+// or plays it; a video the shopper paused stays paused.
+function CardVideo({ product }) {
+  const videoRef = useRef(null);
+  const pausedByUser = useRef(false);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !("IntersectionObserver" in window)) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !pausedByUser.current) video.play().catch(() => {});
+        else if (!entry.isIntersecting) video.pause();
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
+
+  const toggle = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      pausedByUser.current = false;
+      video.play().catch(() => {});
+    } else {
+      pausedByUser.current = true;
+      video.pause();
+    }
+  };
+
+  return (
+    <>
+      <Link to={`/product/${product.slug}`} className="product-emoji product-link" aria-label={product.name}>
+        <video
+          ref={videoRef}
+          className="product-media product-video"
+          src={product.videos[0]}
+          poster={product.images?.[0] || undefined}
+          muted
+          loop
+          autoPlay
+          playsInline
+          preload="metadata"
+          disablePictureInPicture
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+        />
+      </Link>
+      <button
+        type="button"
+        className="card-video-control"
+        onClick={toggle}
+        aria-label={playing ? "Pause video" : "Play video"}
+      >
+        {playing ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
+      </button>
+    </>
+  );
 }
 
 // ======================================
@@ -78,9 +143,24 @@ export default function ProductCard({
 
         {/* VIDEO OR IMAGE */}
 
+        {/* DISCOUNT / STATUS PILL */}
+
+        {!product.inStock ? (
+          <span className="card-media-pill pill-soldout">Out of stock</span>
+        ) : product.isKit ? (
+          <span className="card-media-pill pill-kit">🎁 Kit</span>
+        ) : (
+          product.discountPercent > 0 && (
+            <span className="card-media-pill">
+              <Zap size={12} fill="currentColor" />
+              {product.discountPercent}% OFF
+            </span>
+          )
+        )}
+
         <div className="product-media-container">
           {hasVideo ? (
-            <ProductMedia product={product} />
+            <CardVideo product={product} />
           ) : (
             <Link
               to={`/product/${product.slug}`}

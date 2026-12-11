@@ -550,6 +550,27 @@
      height: 100%;
 }
 
+/* Gadgets-style inset: rounded media with a little space around it */
+.shop-page .shop-product-grid .product-image {
+     box-sizing: border-box;
+     padding: 12px 12px 0;
+     background: #fff !important;
+}
+
+.shop-page .shop-product-grid .product-media-container {
+     box-sizing: border-box;
+     margin: 0 !important;
+     inset: auto !important;
+}
+
+.shop-page .shop-product-grid .product-media-container {
+     border-radius: 16px;
+}
+
+.shop-page .shop-product-grid .card-video-control {
+     bottom: 12px;
+}
+
 /* No photo or video yet: centre the emoji in the tall box */
 .shop-page .shop-product-grid .product-media-container > a:not(:has(.product-media)) {
      display: flex;
@@ -1026,6 +1047,14 @@
 
      .shop-page .shop-product-grid .product-media-container {
           aspect-ratio: 3 / 4;
+     }
+
+     .shop-page .shop-product-grid .product-image {
+          padding: 8px 8px 0;
+     }
+
+     .shop-page .shop-product-grid .card-video-control {
+          bottom: 8px;
      }
 
      .shop-bottom-note {

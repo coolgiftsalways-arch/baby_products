@@ -1,0 +1,296 @@
+diff --git a/frontend/src/Style/Catalogue.css b/frontend/src/Style/Catalogue.css
+index 74c28a2..72a452a 100644
+--- a/frontend/src/Style/Catalogue.css
++++ b/frontend/src/Style/Catalogue.css
+@@ -23,7 +23,7 @@
+ 
+ .product-grid .product-image .product-media-container {
+   position: absolute;
+-  inset: 0;
++  inset: 12px 12px 0;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+@@ -452,3 +452,115 @@
+           flex-direction: column;
+      }
+ }
++
++
++/* ======================================
++   CARD MEDIA – Gadgets style: rounded media inset in the card, a discount
++   pill top-left and a round play/pause button bottom-left.
++   ====================================== */
++
++.product-grid .product-card .product-image.has-media {
++  background: #fff;
++}
++
++.product-grid .product-card .product-media-container {
++  overflow: hidden;
++  border-radius: 16px;
++  background: #faf7f2;
++  isolation: isolate;
++}
++
++.product-grid .product-card .product-media {
++  transition: transform 0.55s ease;
++}
++
++.product-grid .product-card:hover .product-media {
++  transform: scale(1.045);
++}
++
++.product-grid .product-card .product-image .product-media-container > a {
++  transform: none !important;
++}
++
++.card-media-pill {
++  position: absolute;
++  top: 22px;
++  left: 22px;
++  z-index: 4;
++  display: inline-flex;
++  align-items: center;
++  gap: 4px;
++  padding: 6px 11px;
++  border-radius: 999px;
++  background: #ffdb35;
++  color: #2b1f12;
++  font-size: 12px;
++  font-weight: 800;
++  letter-spacing: 0.02em;
++  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
++  pointer-events: none;
++}
++
++.card-media-pill.pill-soldout {
++  background: #6f6a7d;
++  color: #fff;
++}
++
++.card-media-pill.pill-kit {
++  background: #8b5cf6;
++  color: #fff;
++}
++
++.card-video-control {
++  position: absolute;
++  left: 22px;
++  bottom: 12px;
++  z-index: 4;
++  display: grid;
++  place-items: center;
++  width: 38px;
++  height: 38px;
++  padding: 0;
++  border: 2px solid rgba(255, 255, 255, 0.9);
++  border-radius: 50%;
++  background: rgba(20, 16, 30, 0.55);
++  color: #fff;
++  cursor: pointer;
++  backdrop-filter: blur(4px);
++  transition: transform 0.2s ease, background 0.2s ease;
++}
++
++.card-video-control:hover {
++  transform: scale(1.08);
++  background: rgba(20, 16, 30, 0.75);
++}
++
++.product-grid .product-card .wishlist-button {
++  top: 22px;
++  right: 22px;
++}
++
++@media (max-width: 600px) {
++  .product-grid .product-image .product-media-container {
++    inset: 8px 8px 0;
++  }
++
++  .card-media-pill {
++    top: 15px;
++    left: 15px;
++    padding: 4px 8px;
++    font-size: 10px;
++  }
++
++  .card-video-control {
++    left: 15px;
++    bottom: 8px;
++    width: 32px;
++    height: 32px;
++  }
++
++  .product-grid .product-card .wishlist-button {
++    top: 15px;
++    right: 15px;
++  }
++}
+diff --git a/frontend/src/Style/Shop.css b/frontend/src/Style/Shop.css
+index 155f72d..8d5db27 100644
+--- a/frontend/src/Style/Shop.css
++++ b/frontend/src/Style/Shop.css
+@@ -550,6 +550,27 @@
+      height: 100%;
+ }
+ 
++/* Gadgets-style inset: rounded media with a little space around it */
++.shop-page .shop-product-grid .product-image {
++     box-sizing: border-box;
++     padding: 12px 12px 0;
++     background: #fff !important;
++}
++
++.shop-page .shop-product-grid .product-media-container {
++     box-sizing: border-box;
++     margin: 0 !important;
++     inset: auto !important;
++}
++
++.shop-page .shop-product-grid .product-media-container {
++     border-radius: 16px;
++}
++
++.shop-page .shop-product-grid .card-video-control {
++     bottom: 12px;
++}
++
+ /* No photo or video yet: centre the emoji in the tall box */
+ .shop-page .shop-product-grid .product-media-container > a:not(:has(.product-media)) {
+      display: flex;
+@@ -1028,6 +1049,14 @@
+           aspect-ratio: 3 / 4;
+      }
+ 
++     .shop-page .shop-product-grid .product-image {
++          padding: 8px 8px 0;
++     }
++
++     .shop-page .shop-product-grid .card-video-control {
++          bottom: 8px;
++     }
++
+      .shop-bottom-note {
+           gap: 9px;
+           margin-top: 40px;
+diff --git a/frontend/src/components/ProductCard.jsx b/frontend/src/components/ProductCard.jsx
+index 7dd08c6..1c576a0 100644
+--- a/frontend/src/components/ProductCard.jsx
++++ b/frontend/src/components/ProductCard.jsx
+@@ -1,6 +1,7 @@
++import { useEffect, useRef, useState } from "react";
+ import { Link } from "react-router-dom";
+ 
+-import { Heart, ShoppingCart, Star, Check, BellRing } from "lucide-react";
++import { Heart, ShoppingCart, Star, Check, BellRing, Play, Pause, Zap } from "lucide-react";
+ 
+ import { formatPrice } from "../data/products";
+ 
+@@ -17,8 +18,8 @@ export function ProductMedia({ product, className = "" }) {
+         poster={product.images?.[0] || undefined}
+         muted
+         loop
++        autoPlay
+         playsInline
+-        controls
+         preload="metadata"
+         controlsList="nodownload"
+       />
+@@ -39,6 +40,70 @@ export function ProductMedia({ product, className = "" }) {
+   return <div className="product-fallback">{product.icon}</div>;
+ }
+ 
++// Card video: plays by itself (muted, looping) while it is on screen and
++// pauses when scrolled away, like the Gadgets shop. The round button pauses
++// or plays it; a video the shopper paused stays paused.
++function CardVideo({ product }) {
++  const videoRef = useRef(null);
++  const pausedByUser = useRef(false);
++  const [playing, setPlaying] = useState(false);
++
++  useEffect(() => {
++    const video = videoRef.current;
++    if (!video || !("IntersectionObserver" in window)) return undefined;
++    const observer = new IntersectionObserver(
++      ([entry]) => {
++        if (entry.isIntersecting && !pausedByUser.current) video.play().catch(() => {});
++        else if (!entry.isIntersecting) video.pause();
++      },
++      { threshold: 0.35 },
++    );
++    observer.observe(video);
++    return () => observer.disconnect();
++  }, []);
++
++  const toggle = () => {
++    const video = videoRef.current;
++    if (!video) return;
++    if (video.paused) {
++      pausedByUser.current = false;
++      video.play().catch(() => {});
++    } else {
++      pausedByUser.current = true;
++      video.pause();
++    }
++  };
++
++  return (
++    <>
++      <Link to={`/product/${product.slug}`} className="product-emoji product-link" aria-label={product.name}>
++        <video
++          ref={videoRef}
++          className="product-media product-video"
++          src={product.videos[0]}
++          poster={product.images?.[0] || undefined}
++          muted
++          loop
++          autoPlay
++          playsInline
++          preload="metadata"
++          disablePictureInPicture
++          onPlay={() => setPlaying(true)}
++          onPause={() => setPlaying(false)}
++        />
++      </Link>
++      <button
++        type="button"
++        className="card-video-control"
++        onClick={toggle}
++        aria-label={playing ? "Pause video" : "Play video"}
++      >
++        {playing ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
++      </button>
++    </>
++  );
++}
++
+ // ======================================
+ // PRODUCT CARD
+ // ======================================
+@@ -78,9 +143,24 @@ export default function ProductCard({
+ 
+         {/* VIDEO OR IMAGE */}
+ 
++        {/* DISCOUNT / STATUS PILL */}
++
++        {!product.inStock ? (
++          <span className="card-media-pill pill-soldout">Out of stock</span>
++        ) : product.isKit ? (
++          <span className="card-media-pill pill-kit">🎁 Kit</span>
++        ) : (
++          product.discountPercent > 0 && (
++            <span className="card-media-pill">
++              <Zap size={12} fill="currentColor" />
++              {product.discountPercent}% OFF
++            </span>
++          )
++        )}
++
+         <div className="product-media-container">
+           {hasVideo ? (
+-            <ProductMedia product={product} />
++            <CardVideo product={product} />
+           ) : (
+             <Link
+               to={`/product/${product.slug}`}
