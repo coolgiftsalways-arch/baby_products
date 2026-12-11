@@ -8,6 +8,32 @@ import "../Style/Checkout.css";
 const longDate = (date) =>
   new Date(date).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
 
+// Meta Pixel: send Purchase once per order (not again on refresh).
+function trackPurchase(order) {
+  try {
+    if (typeof window.fbq !== "function" || !order?.orderNumber) return;
+    const key = `fb_purchase_${order.orderNumber}`;
+    if (localStorage.getItem(key)) return;
+    const items = order.items || [];
+    window.fbq(
+      "track",
+      "Purchase",
+      {
+        content_ids: items.map((item) => String(item.slug)),
+        content_type: "product",
+        contents: items.map((item) => ({ id: String(item.slug), quantity: Number(item.quantity) || 1 })),
+        num_items: items.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0),
+        value: Number(order.total) || 0,
+        currency: "INR",
+      },
+      { eventID: `purchase_${order.orderNumber}` },
+    );
+    localStorage.setItem(key, "1");
+  } catch {
+    /* never let tracking break the page */
+  }
+}
+
 // /order-success?order=…  and  /order-failed?order=…
 export default function OrderResult({ success = false }) {
   const [params] = useSearchParams();
@@ -21,7 +47,10 @@ export default function OrderResult({ success = false }) {
       .then((data) => {
         setOrder(data.order);
         // The order is real (COD placed or payment received): empty the cart.
-        if (success && data.order?.placed) clearCart();
+        if (success && data.order?.placed) {
+          clearCart();
+          trackPurchase(data.order);
+        }
       })
       .catch(() => {})
       .finally(() => setLoading(false));

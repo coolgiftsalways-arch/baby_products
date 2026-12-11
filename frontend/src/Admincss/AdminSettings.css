@@ -1,0 +1,114 @@
+.gad-settings-section h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+.gad-settings-note {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--gad-admin-muted);
+}
+.gad-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px 18px;
+}
+.gad-settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.gad-settings-field.wide {
+  grid-column: 1 / -1;
+}
+.gad-settings-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: var(--gad-admin-muted);
+  text-transform: uppercase;
+}
+.gad-settings-label button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #e85d75;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+.gad-settings-field input[type="text"],
+.gad-settings-field input[type="number"],
+.gad-settings-field input[type="date"],
+.gad-settings-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 9px 11px;
+  border: 1px solid var(--gad-admin-line);
+  border-radius: 12px;
+  outline: 0;
+  background: var(--gad-admin-page);
+  color: var(--gad-admin-text);
+  font-family: inherit;
+  font-size: 13px;
+}
+.gad-settings-field textarea {
+  resize: vertical;
+}
+.gad-settings-field.changed input,
+.gad-settings-field.changed textarea {
+  border-color: #f5b400;
+  box-shadow: 0 0 0 2px rgba(245, 180, 0, 0.2);
+}
+.gad-settings-input {
+  position: relative;
+}
+.gad-settings-input span {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: var(--gad-admin-muted);
+  pointer-events: none;
+}
+.gad-settings-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gad-settings-switch input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #f5b400;
+}
+.gad-settings-status {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.gad-settings-status span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gad-settings-section {
+  padding: 22px 24px !important;
+  margin-bottom: 18px;
+}
+@media (max-width: 600px) {
+  .gad-settings-section {
+    padding: 18px 16px !important;
+  }
+}

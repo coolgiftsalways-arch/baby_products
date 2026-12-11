@@ -97,6 +97,26 @@ const Checkout = () => {
     return () => clearTimeout(timer);
   }, [phone, firstName, lastName, email, city, state, items]);
 
+  // Meta Pixel: InitiateCheckout once, with the server-confirmed total.
+  const checkoutTracked = useRef(false);
+  useEffect(() => {
+    if (checkoutTracked.current || !cart.length || !quote) return;
+    checkoutTracked.current = true;
+    try {
+      if (typeof window.fbq !== "function") return;
+      const ids = cart.map((item) => String(item.slug));
+      window.fbq("track", "InitiateCheckout", {
+        content_ids: ids,
+        content_type: "product",
+        num_items: cart.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0),
+        value: Number(quote.options?.upi?.total ?? quote.options?.cod?.total) || 0,
+        currency: "INR",
+      });
+    } catch {
+      /* never let tracking break checkout */
+    }
+  }, [cart, quote]);
+
   const coupon = quote?.coupon;
   const couponApplies =
     coupon?.code && (coupon.paymentMethod === "any" || coupon.paymentMethod === paymentMethod);

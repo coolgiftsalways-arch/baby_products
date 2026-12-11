@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 
 import "../Style/Footer.css";
+import { BUSINESS } from "../data/business";
+import { useStoreConfig } from "../storeConfig";
 
 // Instagram icon
 const InstagramIcon = () => (
@@ -84,6 +86,8 @@ const WhatsAppIcon = () => (
 );
 
 const Footer = () => {
+  // Contact links from Admin → Settings.
+  const support = useStoreConfig()?.support || {};
   const quickLinks = [
     { name: "Home", path: "/", icon: Home },
     { name: "Shop", path: "/shop", icon: ShoppingBag },
@@ -262,7 +266,7 @@ const Footer = () => {
             <div className="footer-social-icons">
 
               <a
-                href="https://www.instagram.com/"
+                href={support.instagram || "https://www.instagram.com/"}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-instagram"
@@ -272,7 +276,7 @@ const Footer = () => {
               </a>
 
               <a
-                href="mailto:your-email@gmail.com"
+                href={`mailto:${support.email || BUSINESS.email}`}
                 className="social-gmail"
                 aria-label="Gmail"
               >
@@ -280,7 +284,7 @@ const Footer = () => {
               </a>
 
               <a
-                href="https://wa.me/91XXXXXXXXXX"
+                href={`https://wa.me/${support.whatsapp || BUSINESS.whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-whatsapp"

@@ -1,0 +1,17 @@
+.announcement-bar {
+  padding: 9px 16px;
+  background: linear-gradient(90deg, #ff6f91, #ffb347);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-align: center;
+  line-height: 1.4;
+}
+
+@media (max-width: 600px) {
+  .announcement-bar {
+    font-size: 12px;
+    padding: 8px 12px;
+  }
+}

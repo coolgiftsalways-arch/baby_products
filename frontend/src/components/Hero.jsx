@@ -6,9 +6,23 @@ import gsap from "gsap";
 import { ShieldCheck, Truck, RotateCcw, ArrowRight, Heart } from "lucide-react";
 
 import "../Style/Hero.css";
+import { useStoreConfig } from "../storeConfig";
+
+// Shown until the settings load (and if the server can't be reached).
+const DEFAULT_TEXT = {
+  heroBadge: "Smart • Safe • Approved",
+  heroTitle: "Smart Baby Gadgets\nfor Happier & Safer\nParenting",
+  heroText: "Discover innovative, safe and easy-to-use baby gadgets that make parenting simpler.",
+  heroButton: "Shop Now",
+};
 
 const Hero = () => {
   const heroRef = useRef(null);
+  // Text from Admin → Settings → Home page banner.
+  const config = useStoreConfig();
+  const text = { ...DEFAULT_TEXT, ...(config?.site || {}) };
+  const badgeWords = text.heroBadge.split("•").map((word) => word.trim()).filter(Boolean);
+  const titleLines = text.heroTitle.split("\n").filter(Boolean);
 
   useGSAP(
     () => {
@@ -66,33 +80,41 @@ const Hero = () => {
       <div className="hero-container">
         <div className="hero-content">
           {/* BADGE */}
-          <div className="hero-badge">
-            <span>Smart</span>
-            <span className="badge-dot">•</span>
-            <span>Safe</span>
-            <span className="badge-dot">•</span>
-            <span>Approved</span>
-          </div>
+          {badgeWords.length > 0 && (
+            <div className="hero-badge">
+              {badgeWords.map((word, index) => (
+                <span key={word + index} style={{ display: "contents" }}>
+                  {index > 0 && <span className="badge-dot">•</span>}
+                  <span>{word}</span>
+                </span>
+              ))}
+            </div>
+          )}
 
           {/* HEADING */}
           <h1 className="hero-heading">
-            <span className="hero-title-line">Smart Baby Gadgets</span>
-            <span className="hero-title-line">for Happier &amp; Safer</span>
-            <span className="hero-title-line hero-last-line">
-              Parenting
-              <Heart className="hero-heart" />
-            </span>
+            {titleLines.map((line, index) =>
+              index === titleLines.length - 1 ? (
+                <span className="hero-title-line hero-last-line" key={index}>
+                  {line}
+                  <Heart className="hero-heart" />
+                </span>
+              ) : (
+                <span className="hero-title-line" key={index}>
+                  {line}
+                </span>
+              ),
+            )}
           </h1>
 
           {/* DESCRIPTION */}
           <p className="hero-description">
-            Discover innovative, safe and easy-to-use baby gadgets that make
-            parenting simpler.
+            {text.heroText}
           </p>
 
           {/* SHOP BUTTON */}
           <Link to="/shop" className="hero-button">
-            <span>Shop Now</span>
+            <span>{text.heroButton}</span>
             <ArrowRight size={22} strokeWidth={2.6} />
           </Link>
 

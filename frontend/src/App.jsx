@@ -6,6 +6,7 @@ import SmoothScroll from "./components/SmoothScroll";
 import PageTransition from "./components/PageTransition";
 import Footer from "./components/Footer";
 import WhatsAppButton from "./components/WhatsAppButton";
+import AnnouncementBar from "./components/AnnouncementBar";
 
 import Home from "./pages/Home";
 import Shop from "./pages/Shop";
@@ -29,12 +30,14 @@ const AdminAbandoned = lazy(() => import("./Admin/AdminAbandoned"));
 const AdminCustomers = lazy(() => import("./Admin/AdminCustomers"));
 const AdminHomepage = lazy(() => import("./Admin/AdminHomepage"));
 const AdminStockAlerts = lazy(() => import("./Admin/AdminStockAlerts"));
+const AdminSettings = lazy(() => import("./Admin/AdminSettings"));
 
 // Public website: navbar, smooth scrolling, page animation and footer.
 function SiteLayout() {
   return (
     <>
       <SmoothScroll />
+      <AnnouncementBar />
       <Navbar />
 
       <PageTransition>
@@ -78,6 +81,7 @@ function App() {
             <Route path="customers" element={<AdminCustomers />} />
             <Route path="homepage" element={<AdminHomepage />} />
             <Route path="stock-alerts" element={<AdminStockAlerts />} />
+            <Route path="settings" element={<AdminSettings />} />
           </Route>
         </Routes>
       </Suspense>

@@ -107,6 +107,22 @@ const ProductDetailContent = ({ product, products }) => {
   const [wishlisted, setWishlisted] = useState(false);
   const [activeTab, setActiveTab] = useState("description");
 
+  // Meta Pixel: ViewContent once per product page.
+  useEffect(() => {
+    try {
+      if (typeof window.fbq !== "function") return;
+      window.fbq("track", "ViewContent", {
+        content_ids: [String(product.slug)],
+        content_type: "product",
+        content_name: product.name,
+        value: Number(product.price) || 0,
+        currency: "INR",
+      });
+    } catch {
+      /* never let tracking break the page */
+    }
+  }, [product.slug, product.name, product.price]);
+
   // "Notify me" links from the shop jump straight to the form.
   useEffect(() => {
     if (window.location.hash === "#notify") {
