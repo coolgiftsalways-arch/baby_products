@@ -14,18 +14,21 @@ import {
 import Hero from "../components/Hero";
 import HomeVideos from "../components/HomeVideos";
 import ProductCard from "../components/ProductCard";
+
 import "../Style/Home.css";
 import "../Style/Catalogue.css";
 
-import { ageGroups, categories } from "../data/products";
+import { ageGroups } from "../data/products";
 import { addToCart } from "../utils/cart";
 import { useCatalogue } from "../useCatalogue";
 
 const Home = () => {
   const navigate = useNavigate();
   const { products } = useCatalogue();
+
   const kits = products.filter((product) => product.isKit);
-  // Kits get their own row, so "Trending" shows the single products.
+
+  // Kits get their own row, so Trending shows single products.
   const trending = products.filter((product) => !product.isKit);
 
   const [wishlist, setWishlist] = useState([]);
@@ -39,7 +42,7 @@ const Home = () => {
     );
   };
 
-  // Adds to cart, plays the navbar animation, and shows "Added" on the button
+  // Add to cart and show Added on the button.
   const handleAddToCart = (product, sourceElement) => {
     addToCart(product, 1, sourceElement);
 
@@ -64,38 +67,6 @@ const Home = () => {
       {/* HERO SECTION */}
       <Hero />
 
-      {/* SHOP BY CATEGORY */}
-      <section className="home-section category-section">
-        <div className="section-heading">
-          <div>
-            <h2>Shop by Category</h2>
-            <span className="heading-underline"></span>
-          </div>
-
-          <Link to="/shop" className="view-all">
-            View All <ArrowRight size={17} />
-          </Link>
-        </div>
-
-        <div className="category-grid">
-          {categories.map((category, index) => (
-            <Link
-              to={`/shop?category=${encodeURIComponent(category.name)}`}
-              className={`category-card category-${category.color}`}
-              key={index}
-            >
-              <div className="category-icon">{category.icon}</div>
-
-              <h3>{category.name}</h3>
-
-              <span className="category-arrow">
-                <ArrowRight size={15} />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
       {/* SHOP BY AGE */}
       <section className="home-section">
         <div className="section-heading">
@@ -107,12 +78,22 @@ const Home = () => {
 
         <div className="age-grid">
           {ageGroups.map((age) => (
-            <Link to={`/shop?age=${age.value}`} className={`age-card age-card-${age.color}`} key={age.value}>
+            <Link
+              to={`/shop?age=${age.value}`}
+              className={`age-card age-card-${age.color}`}
+              key={age.value}
+            >
               <span className="age-card-icon">{age.icon}</span>
+
               <div>
                 <strong>{age.label}</strong>
                 <span>
-                  {products.filter((product) => product.ageGroups.includes(age.value)).length} products
+                  {
+                    products.filter((product) =>
+                      product.ageGroups.includes(age.value),
+                    ).length
+                  }{" "}
+                  products
                 </span>
               </div>
             </Link>
@@ -132,10 +113,12 @@ const Home = () => {
             <button
               aria-label="Previous products"
               onClick={() =>
-                document.querySelector(".trending-section .product-grid").scrollBy({
-                  left: -350,
-                  behavior: "smooth",
-                })
+                document
+                  .querySelector(".trending-section .product-grid")
+                  ?.scrollBy({
+                    left: -350,
+                    behavior: "smooth",
+                  })
               }
             >
               <ChevronLeft size={21} />
@@ -144,10 +127,12 @@ const Home = () => {
             <button
               aria-label="Next products"
               onClick={() =>
-                document.querySelector(".trending-section .product-grid").scrollBy({
-                  left: 350,
-                  behavior: "smooth",
-                })
+                document
+                  .querySelector(".trending-section .product-grid")
+                  ?.scrollBy({
+                    left: 350,
+                    behavior: "smooth",
+                  })
               }
             >
               <ChevronRight size={21} />
@@ -181,9 +166,10 @@ const Home = () => {
         <section className="home-section">
           <div className="section-heading">
             <div>
-              <h2>Ready-Made Kits &amp; Combos</h2>
+              <h2>Ready-Made Kits & Combos</h2>
               <span className="heading-underline"></span>
             </div>
+
             <Link to="/shop?kits=1" className="view-all">
               View All <ArrowRight size={17} />
             </Link>
@@ -205,7 +191,7 @@ const Home = () => {
         </section>
       )}
 
-      {/* PRODUCT VIDEOS (Admin → Homepage) */}
+      {/* PRODUCT VIDEOS */}
       <HomeVideos />
 
       {/* TRUST BENEFITS */}
