@@ -64,7 +64,8 @@ export function createApp() {
             "https://*.google-analytics.com",
             "https://*.analytics.google.com",
           ],
-          "media-src": ["'self'", "blob:", "https://res.cloudinary.com"],
+          // Product videos can be on this server, Cloudinary or any https:// address.
+          "media-src": ["'self'", "blob:", "https:"],
           "object-src": ["'none'"],
           "frame-ancestors": ["'self'"],
           "frame-src": ["'self'", "https://www.facebook.com"],

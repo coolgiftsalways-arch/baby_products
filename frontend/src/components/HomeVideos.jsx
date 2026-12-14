@@ -11,7 +11,11 @@ function VideoCard({ video }) {
 
   useEffect(() => {
     const element = ref.current;
-    if (!element || !("IntersectionObserver" in window)) return undefined;
+    if (!element) return undefined;
+    // Browsers only autoplay muted videos; React doesn't add the "muted" attribute itself.
+    element.defaultMuted = true;
+    element.setAttribute("muted", "");
+    if (!("IntersectionObserver" in window)) return undefined;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) element.play().catch(() => {});

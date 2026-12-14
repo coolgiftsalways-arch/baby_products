@@ -42,24 +42,54 @@ export function ProductMedia({ product, className = "" }) {
 
 // Card video: plays by itself (muted, looping) while it is on screen and
 // pauses when scrolled away, like the Gadgets shop. The round button pauses
-// or plays it; a video the shopper paused stays paused.
+// or plays it; a video the shopper paused stays paused. If the video file
+// can't be loaded, the card falls back to the product photo.
 function CardVideo({ product }) {
   const videoRef = useRef(null);
   const pausedByUser = useRef(false);
+  const onScreen = useRef(false);
   const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !("IntersectionObserver" in window)) return undefined;
+    if (!video) return undefined;
+
+    // Browsers only autoplay videos that are muted. React sets "muted" as a
+    // property but not as an attribute, which some browsers check, so set both.
+    video.defaultMuted = true;
+    video.muted = true;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+
+    const tryPlay = () => {
+      if (!onScreen.current || pausedByUser.current) return;
+      const attempt = video.play();
+      if (attempt?.catch) attempt.catch(() => {});
+    };
+
+    // Starts the video once enough of it has loaded (play() before that can fail).
+    video.addEventListener("canplay", tryPlay);
+
+    if (!("IntersectionObserver" in window)) {
+      onScreen.current = true;
+      tryPlay();
+      return () => video.removeEventListener("canplay", tryPlay);
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !pausedByUser.current) video.play().catch(() => {});
-        else if (!entry.isIntersecting) video.pause();
+        onScreen.current = entry.isIntersecting;
+        if (entry.isIntersecting) tryPlay();
+        else video.pause();
       },
-      { threshold: 0.35 },
+      { threshold: 0.25 },
     );
     observer.observe(video);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      video.removeEventListener("canplay", tryPlay);
+    };
   }, []);
 
   const toggle = () => {
@@ -73,6 +103,14 @@ function CardVideo({ product }) {
       video.pause();
     }
   };
+
+  if (failed) {
+    return (
+      <Link to={`/product/${product.slug}`} className="product-emoji product-link" aria-label={product.name}>
+        <ProductMedia product={{ ...product, videos: [] }} />
+      </Link>
+    );
+  }
 
   return (
     <>
@@ -90,6 +128,10 @@ function CardVideo({ product }) {
           disablePictureInPicture
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
+          onError={() => {
+            console.warn(`Product video could not be loaded: ${product.videos[0]}`);
+            setFailed(true);
+          }}
         />
       </Link>
       <button
