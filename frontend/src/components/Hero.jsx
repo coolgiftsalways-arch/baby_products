@@ -15,9 +15,51 @@ import {
 } from "lucide-react";
 
 import "../Style/Hero.css";
+import { useStoreConfig } from "../storeConfig";
+
+// The Christmas look shows from 1 December to 1 January (India time),
+// then the hero switches back to the everyday design by itself.
+const isChristmasSeason = (now = new Date()) => {
+  const [month, day] = now
+    .toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" })
+    .split("-")
+    .slice(1)
+    .map(Number);
+  return month === 12 || (month === 1 && day <= 1);
+};
+
+const DEFAULT_TITLE = ["Smart Baby Gadgets", "for Happier & Safer", "Parenting"];
+// The defaults in Admin → Settings (backend/services/settings.js).
+const DEFAULT_BADGE = "Smart • Safe • Approved";
+const DEFAULT_TEXT = "Discover innovative, safe and easy-to-use baby gadgets that make parenting simpler.";
 
 const Hero = () => {
   const heroRef = useRef(null);
+  const config = useStoreConfig();
+  const festive = isChristmasSeason();
+
+  // Admin → Settings → Website text wins over the built-in wording.
+  const site = config?.site || {};
+  const campaign = config?.campaign || null;
+  // Only advertise what checkout really gives: the UPI discount (and the
+  // campaign gift), and only when UPI payment is switched on.
+  const upiOn = Boolean(config?.payment?.upi?.enabled);
+  const offerPercent = upiOn ? (campaign?.percent ?? config.payment.upi.discountPercent ?? 0) : 0;
+  const offerGift = upiOn && Boolean(campaign?.gift);
+
+  // Text the admin changed wins; untouched defaults get the Christmas wording in season.
+  const custom = (value, untouched) => (value && value !== untouched ? value : "");
+
+  const titleLines = (site.heroTitle || "").split("\n").map((line) => line.trim()).filter(Boolean);
+  const lines = titleLines.length ? titleLines : DEFAULT_TITLE;
+  const badge =
+    custom(site.heroBadge, DEFAULT_BADGE) || (festive ? "Christmas Special Offer" : site.heroBadge ?? DEFAULT_BADGE);
+  const description =
+    custom(site.heroText, DEFAULT_TEXT) ||
+    (festive
+      ? "Discover innovative, safe and easy-to-use baby gadgets that make parenting magical this Christmas."
+      : DEFAULT_TEXT);
+  const buttonText = custom(site.heroButton, "Shop Now") || (festive ? "Shop Christmas Offer" : "Shop Now");
 
   useGSAP(
     () => {
@@ -78,13 +120,18 @@ const Hero = () => {
           },
           "-=0.4",
         )
-        .from(
+        // fromTo, not from: the button has a CSS transition, so when this
+        // animation runs a second time (the page re-mounting) "from" would
+        // read its half-faded opacity as the end value and leave it invisible.
+        .fromTo(
           ".hero-button",
+          { y: 20, opacity: 0, scale: 0.92 },
           {
-            y: 20,
-            opacity: 0,
-            scale: 0.92,
+            y: 0,
+            opacity: 1,
+            scale: 1,
             duration: 0.6,
+            clearProps: "transform,opacity",
           },
           "-=0.3",
         )
@@ -151,8 +198,10 @@ const Hero = () => {
   ];
 
   return (
-    <section className="hero-section christmas-hero" ref={heroRef}>
+    <section className={`hero-section christmas-hero${festive ? "" : " hero-everyday"}`} ref={heroRef}>
       {/* CHRISTMAS DECORATIONS */}
+      {festive && (
+        <>
 
       <div className="christmas-decoration christmas-top-left">
         <Snowflake size={35} />
@@ -177,13 +226,15 @@ const Hero = () => {
           <span key={i} />
         ))}
       </div>
+        </>
+      )}
 
       {/* BABY IMAGE */}
 
       <div className="hero-visual">
         <img
-          src="/Hero/christmas-baby-hero.png"
-          alt="Happy baby celebrating Christmas with baby gadgets"
+          src={festive ? "/Hero/christmas-baby-hero.webp" : "/Hero/hero-baby.webp"}
+          alt={festive ? "Happy baby celebrating Christmas with baby gadgets" : "Happy baby with baby gadgets"}
           className="hero-image"
           fetchPriority="high"
         />
@@ -197,65 +248,76 @@ const Hero = () => {
         <div className="hero-content">
           {/* CHRISTMAS BADGE */}
 
-          <div className="hero-badge">
-            <span className="christmas-tree">🎄</span>
-            <span>Christmas Special Offer</span>
-          </div>
+          {badge && (
+            <div className="hero-badge">
+              {festive && <span className="christmas-tree">🎄</span>}
+              <span>{badge}</span>
+            </div>
+          )}
 
           {/* HEADING */}
 
           <h1 className="hero-heading">
-            <span className="hero-title-line">Smart Baby Toy's</span>
-
-            <span className="hero-title-line">for Happier &amp; Safer</span>
-
-            <span className="hero-title-line hero-last-line">
-              Parenting
-              <Heart className="hero-heart" />
-            </span>
+            {lines.map((line, index) =>
+              index === lines.length - 1 ? (
+                <span className="hero-title-line hero-last-line" key={index}>
+                  {line}
+                  <Heart className="hero-heart" />
+                </span>
+              ) : (
+                <span className="hero-title-line" key={index}>
+                  {line}
+                </span>
+              ),
+            )}
           </h1>
 
           {/* DESCRIPTION */}
 
-          <p className="hero-description">
-            Discover innovative, safe and easy-to-use baby gadgets that make
-            parenting magical this Christmas.
-          </p>
+          <p className="hero-description">{description}</p>
 
           {/* CHRISTMAS OFFER */}
 
+          {(offerPercent > 0 || offerGift) && (
           <div className="christmas-offer">
             <div className="offer-gift-icon">
               <Gift size={35} />
             </div>
 
             <div className="offer-content">
-              <span className="offer-small">CHRISTMAS MEGA SALE</span>
+              <span className="offer-small">
+                {festive ? "CHRISTMAS SALE" : "PREPAID OFFER"}
+              </span>
 
-              <div className="offer-discount">
-                FLAT <strong>30%</strong> OFF
-              </div>
+              {offerPercent > 0 && (
+                <div className="offer-discount">
+                  EXTRA <strong>{offerPercent}%</strong> OFF
+                </div>
+              )}
 
               <div className="offer-extra">
                 <Gift size={17} />
-                FREE Surprise Gift on Prepaid Orders
+                {offerGift
+                  ? "On UPI orders + FREE Surprise Gift"
+                  : "On prepaid (UPI) orders"}
               </div>
             </div>
 
             <div className="offer-sparkle">✦</div>
           </div>
+          )}
 
           {/* SHOP BUTTONS */}
 
           <div className="hero-actions">
             <Link to="/shop" className="hero-button">
-              <span>Shop Christmas Offer</span>
+              <span>{buttonText}</span>
               <ArrowRight size={21} />
             </Link>
 
             <Link to="/shop" className="hero-secondary-button">
               <Gift size={19} />
-              <span>Explore Gifts</span>
+              <span>{festive ? "Explore Gifts" : "Explore All"}</span>
             </Link>
           </div>
 
@@ -289,11 +351,13 @@ const Hero = () => {
 
       {/* BOTTOM CHRISTMAS MESSAGE */}
 
-      <div className="christmas-bottom-text">
-        <Sparkles size={15} />
-        <span>MAKE THIS CHRISTMAS EXTRA SPECIAL</span>
-        <Sparkles size={15} />
-      </div>
+      {festive && (
+        <div className="christmas-bottom-text">
+          <Sparkles size={15} />
+          <span>MAKE THIS CHRISTMAS EXTRA SPECIAL</span>
+          <Sparkles size={15} />
+        </div>
+      )}
     </section>
   );
 };

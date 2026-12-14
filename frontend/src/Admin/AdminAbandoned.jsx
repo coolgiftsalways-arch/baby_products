@@ -157,7 +157,7 @@ const AdminAbandoned = () => {
     <div className="gad-products-page">
       <header className="gad-products-header">
         <div>
-          <span className="gad-products-eyebrow">BABYGADGETE / RECOVER SALES</span>
+          <span className="gad-products-eyebrow">MUMMA'S TODDLER / RECOVER SALES</span>
           <h1>Abandoned carts<span>.</span></h1>
           <p>
             People who reached checkout in the last 30 days but didn't order. Tap WhatsApp to review and send a friendly reminder,

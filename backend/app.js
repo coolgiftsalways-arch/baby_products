@@ -20,7 +20,7 @@ import orderRoutes from "./routes/orderRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import storeRoutes from "./routes/storeRoutes.js";
 import { isAllowedOrigin } from "./utils/origins.js";
-import { renderIndex, renderRobots, renderSitemap } from "./services/seo.js";
+import { isKnownPage, renderIndex, renderRobots, renderSitemap } from "./services/seo.js";
 import { videosDir } from "./config/videos.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -193,7 +193,9 @@ export function createApp() {
 
         const html = await renderIndex(indexHtml, req);
 
-        res.type("html").send(html);
+        // Unknown addresses still show the React "page not found" screen, but
+        // with a 404 status so Google doesn't list them.
+        res.status(isKnownPage(req) ? 200 : 404).type("html").send(html);
       } catch (error) {
         next(error);
       }

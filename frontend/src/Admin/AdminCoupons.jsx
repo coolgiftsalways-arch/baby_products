@@ -131,7 +131,7 @@ const AdminCoupons = () => {
     <div className="gad-products-page">
       <header className="gad-products-header">
         <div>
-          <span className="gad-products-eyebrow">BABYGADGETE / PROMOTIONS</span>
+          <span className="gad-products-eyebrow">MUMMA'S TODDLER / PROMOTIONS</span>
           <h1>Coupons<span>.</span></h1>
           <p>Create discount codes your customers can use at checkout.</p>
         </div>

@@ -1,4 +1,4 @@
-# BabyGadgete backend
+# Mumma's Toddler backend
 
 Express 5 + MongoDB (Mongoose) API for the store and the admin panel.
 

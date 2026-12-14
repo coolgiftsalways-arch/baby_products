@@ -88,7 +88,7 @@ const AdminHomepage = () => {
     <div className="gad-products-page">
       <header className="gad-products-header">
         <div>
-          <span className="gad-products-eyebrow">BABYGADGETE / STOREFRONT</span>
+          <span className="gad-products-eyebrow">MUMMA'S TODDLER / STOREFRONT</span>
           <h1>HOMEPAGE<span>.</span></h1>
           <p>Videos that play in a row on the front page.</p>
         </div>

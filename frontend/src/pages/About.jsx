@@ -91,7 +91,7 @@ const About = () => {
             </h1>
 
             <p>
-              BabyGadgete brings together smart, safe and easy-to-use baby
+              Mumma's Toddler brings together smart, safe and easy-to-use baby
               gadgets so that every parent can spend less time worrying and more
               time enjoying the little moments.
             </p>
@@ -102,7 +102,7 @@ const About = () => {
           </div>
 
           <div className="about-banner-image">
-            <img src="/Hero/hero-baby.png" alt="Happy baby with baby gadgets" />
+            <img src="/Hero/hero-baby.webp" alt="Happy baby with baby gadgets" />
           </div>
         </div>
       </section>
@@ -135,7 +135,7 @@ const About = () => {
           </p>
 
           <p>
-            So we started BabyGadgete, a one-stop shop where every product is
+            So we started Mumma's Toddler, a one-stop shop where every product is
             hand-picked, tested and explained in plain language. From baby
             monitors to bottle warmers, we choose only what makes life easier
             for you and safer for your little one.

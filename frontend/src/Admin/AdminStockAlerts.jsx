@@ -9,7 +9,7 @@ const SITE = typeof window !== "undefined" ? window.location.origin : "";
 // WhatsApp link with the message already typed.
 const whatsappLink = (phone, group) =>
   `https://wa.me/91${phone}?text=${encodeURIComponent(
-    `Hi! Good news — ${group.name} is back in stock at BabyGadgete (${money(group.price)}). Order here: ${SITE}/product/${group.slug}`,
+    `Hi! Good news — ${group.name} is back in stock at Mumma's Toddler (${money(group.price)}). Order here: ${SITE}/product/${group.slug}`,
   )}`;
 
 // Admin → Stock alerts: shoppers waiting for out-of-stock products.
@@ -54,7 +54,7 @@ const AdminStockAlerts = () => {
     <div className="gad-products-page">
       <header className="gad-products-header">
         <div>
-          <span className="gad-products-eyebrow">BABYGADGETE / BACK IN STOCK</span>
+          <span className="gad-products-eyebrow">MUMMA'S TODDLER / BACK IN STOCK</span>
           <h1>STOCK ALERTS<span>.</span></h1>
           <p>
             Shoppers who tapped “Notify me” on an out-of-stock product. When you add stock in Products, everyone who

@@ -643,7 +643,7 @@ function UpiPayment({ order, onCancel }) {
     ctx.textAlign = "center";
     ctx.fillStyle = "#171332";
     ctx.font = "900 44px Nunito, Arial, sans-serif";
-    ctx.fillText("BabyGadgete", canvas.width / 2, 62);
+    ctx.fillText("Mumma's Toddler", canvas.width / 2, 62);
 
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(pad, 90 + pad / 2, qrSize, qrSize);
@@ -662,7 +662,7 @@ function UpiPayment({ order, onCancel }) {
     );
 
     const link = document.createElement("a");
-    link.download = `BabyGadgete-${order.orderNumber}-QR.png`;
+    link.download = `MummasToddler-${order.orderNumber}-QR.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
   };

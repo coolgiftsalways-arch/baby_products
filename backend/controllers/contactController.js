@@ -53,5 +53,5 @@ export async function subscribe(req, res) {
     if (error?.code !== 11000) throw error;
   }
 
-  res.status(201).json({ message: "Thank you for joining BabyGadgete!" });
+  res.status(201).json({ message: "Thank you for joining Mumma's Toddler!" });
 }

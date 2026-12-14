@@ -78,7 +78,7 @@ export const env = {
   orderAlertEmail: str("ORDER_ALERT_EMAIL"),
 
   store: {
-    name: str("STORE_NAME", "BabyGadgete"),
+    name: str("STORE_NAME", "Mumma's Toddler"),
     timezone: str("STORE_TIMEZONE", "Asia/Kolkata"),
     supportEmail: str("SUPPORT_EMAIL"),
     supportPhone: str("SUPPORT_PHONE"),

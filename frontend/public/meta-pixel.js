@@ -1,4 +1,5 @@
-// ---------- Meta Pixel (Mummastoddler Pixel) ----------
+/* global fbq */
+// ---------- Meta Pixel (Mumma's Toddler) ----------
 !function(f,b,e,v,n,t,s)
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -43,7 +44,7 @@ fbq('init', '1190847566696684');
     try {
       var cart = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
       return Array.isArray(cart) ? cart : [];
-    } catch (e) { return []; }
+    } catch { return []; }
   }
 
   function keyOf(item) { return String(item.slug || item.id) + '|' + (item.color || ''); }

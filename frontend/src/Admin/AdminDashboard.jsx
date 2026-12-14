@@ -52,6 +52,7 @@ const AdminDashboard = () => {
 
   // Load now, then refresh every 20 seconds so new orders show up.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loading data from the server is what this effect is for
     load();
     const timer = setInterval(load, 20000);
     return () => clearInterval(timer);
@@ -122,7 +123,7 @@ const AdminDashboard = () => {
     <div className="gad-dashboard">
       <header className="gad-dashboard-header">
         <div className="gad-dashboard-title">
-          <span className="gad-dashboard-eyebrow">BABYGADGETE / CONTROL CENTRE</span>
+          <span className="gad-dashboard-eyebrow">MUMMA'S TODDLER / CONTROL CENTRE</span>
           <h1>
             Dashboard<span>.</span>
           </h1>

@@ -4,10 +4,10 @@
 import Product from "../models/Product.js";
 import { ratingSummaries } from "../controllers/reviewController.js";
 
-const SITE_NAME = "BabyGadgete";
+const SITE_NAME = "Mumma's Toddler";
 const DEFAULT_TITLE = `${SITE_NAME} – Baby Gadgets & Smart Essentials Online in India`;
 const DEFAULT_DESCRIPTION =
-  "Baby gadgets & smart essentials in India — feeding, bath, sleep, travel and play. Cash on Delivery, free shipping and extra off with UPI.";
+  "Baby gadgets & smart essentials in India — feeding, bath, sleep, travel and play. Cash on Delivery and extra off with UPI.";
 
 const PAGES = {
   "/": { title: DEFAULT_TITLE },
@@ -20,18 +20,30 @@ const PAGES = {
     title: `Customer Care | ${SITE_NAME}`,
     description: "Questions about an order or a product? Reach us on WhatsApp, phone or email.",
   },
-  "/track-order": { title: `Track Your Order | ${SITE_NAME}`, description: "Track your BabyGadgete order with your order number." },
+  "/track-order": { title: `Track Your Order | ${SITE_NAME}`, description: "Track your Mumma's Toddler order with your order number." },
   "/privacy-policy": { title: `Privacy Policy | ${SITE_NAME}` },
   "/terms": { title: `Terms & Conditions | ${SITE_NAME}` },
   "/shipping-policy": {
     title: `Shipping & Delivery Policy | ${SITE_NAME}`,
-    description: "Free delivery across India. Delivery times, charges and tracking for BabyGadgete orders.",
+    description: "Delivery times, charges and tracking for Mumma's Toddler orders across India.",
   },
   "/cancellation-policy": { title: `Cancellation Policy | ${SITE_NAME}` },
+  "/returns": {
+    title: `Returns & Refunds Policy | ${SITE_NAME}`,
+    description: "7-day easy returns, replacements for damaged items and how refunds work at Mumma's Toddler.",
+  },
+  "/faq": {
+    title: `FAQs | ${SITE_NAME}`,
+    description: "Answers to common questions about delivery, Cash on Delivery, returns, refunds and order tracking.",
+  },
 };
 
+// Every address the storefront has a page for (anything else gets a 404 status).
+const KNOWN_PAGES = new Set([...Object.keys(PAGES), "/cart", "/checkout", "/order-success", "/order-failed", "/refund-policy"]);
+const isKnownPath = (path) => KNOWN_PAGES.has(path) || /^\/product\/[^/]+$/.test(path) || /^\/admin(\/|$)/.test(path);
+
 // Pages Google should list (products are added from the database).
-export const SITEMAP_PAGES = ["/", "/shop", "/about", "/contact", "/shipping-policy", "/cancellation-policy", "/privacy-policy", "/terms"];
+export const SITEMAP_PAGES = ["/", "/shop", "/about", "/contact", "/track-order", "/faq", "/shipping-policy", "/returns", "/cancellation-policy", "/privacy-policy", "/terms"];
 
 const escapeHtml = (value) =>
   String(value ?? "")
@@ -65,7 +77,7 @@ async function productMeta(slug, origin) {
     sku: product.sku,
     url,
     ...(product.images?.length && { image: product.images.map((src) => absolute(origin, src)) }),
-    brand: { "@type": "Brand", name: "BabyGadgete" },
+    brand: { "@type": "Brand", name: "Mumma's Toddler" },
     offers: {
       "@type": "Offer",
       priceCurrency: "INR",
@@ -88,6 +100,12 @@ async function productMeta(slug, origin) {
   };
 }
 
+/** Whether the storefront has a page at this address (for the 404 status). */
+export function isKnownPage(req) {
+  const path = req.path.replace(/\/+$/, "") || "/";
+  return isKnownPath(path);
+}
+
 /** index.html with this page's title, description, preview image and structured data filled in. */
 export async function renderIndex(html, req) {
   const origin = siteOrigin(req);
@@ -103,11 +121,13 @@ export async function renderIndex(html, req) {
     }
   }
   if (!meta) meta = { ...(PAGES[path] || {}), url: `${origin}${path === "/" ? "/" : path}` };
+  const notFound = !productSlug && !isKnownPath(path);
+  if (notFound) meta = { title: `Page not found | ${SITE_NAME}`, url: `${origin}${path}` };
 
   const title = meta.title || DEFAULT_TITLE;
   const description = meta.description || DEFAULT_DESCRIPTION;
-  const image = meta.image || `${origin}/Images/icon-512.png`;
-  const noindex = /^\/(admin|checkout|cart|order-)/.test(path);
+  const image = meta.image || `${origin}/og-image.jpg`;
+  const noindex = notFound || /^\/(admin|checkout|cart|order-)/.test(path);
 
   const head = [
     `<title>${escapeHtml(title)}</title>`,

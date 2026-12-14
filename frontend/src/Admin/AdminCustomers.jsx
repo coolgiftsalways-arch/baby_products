@@ -68,7 +68,7 @@ const AdminCustomers = () => {
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "babygadgete-customers.csv";
+    anchor.download = "mummastoddler-customers.csv";
     anchor.click();
     URL.revokeObjectURL(url);
   };
@@ -77,7 +77,7 @@ const AdminCustomers = () => {
     <div className="gad-customers-page">
       <header className="gad-customers-header">
         <div>
-          <span className="gad-customers-eyebrow">BABYGADGETE / CUSTOMER RELATIONSHIPS</span>
+          <span className="gad-customers-eyebrow">MUMMA'S TODDLER / CUSTOMER RELATIONSHIPS</span>
           <h1>CUSTOMERS<span>.</span></h1>
           <p>Everyone who has ordered from your store, grouped by mobile number.</p>
         </div>

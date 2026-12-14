@@ -1,0 +1,324 @@
+/* ==========================================
+   MUMMA'S TODDLER INFO PAGES
+   (Contact, FAQ, policies, page not found)
+========================================== */
+
+.info-page {
+     width: 100%;
+     padding-bottom: 70px;
+     background: #fffdf9;
+     color: var(--dark);
+}
+
+.info-banner {
+     width: 100%;
+     padding: 46px 0 56px;
+     background:
+          radial-gradient(circle at 85% 30%, rgba(255, 217, 54, 0.28), transparent 38%),
+          linear-gradient(135deg, #fff3e2 0%, #fff9f0 60%, #fff6dc 100%);
+     border-bottom: 1px solid var(--border);
+}
+
+.info-banner-inner {
+     width: min(900px, 92%);
+     margin: auto;
+     text-align: center;
+}
+
+.info-breadcrumb {
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     gap: 6px;
+     margin-bottom: 14px;
+     font-size: 14px;
+     font-weight: 600;
+     color: var(--muted);
+}
+
+.info-breadcrumb a {
+     color: var(--muted);
+     text-decoration: none;
+}
+
+.info-breadcrumb span {
+     color: var(--dark);
+}
+
+.info-banner h1 {
+     font-family: var(--heading);
+     font-size: clamp(30px, 4vw, 44px);
+     font-weight: 900;
+     line-height: 1.1;
+}
+
+.info-banner p {
+     margin-top: 10px;
+     font-size: 17px;
+     color: var(--muted);
+}
+
+.info-body {
+     width: min(900px, 92%);
+     margin: 40px auto 0;
+}
+
+.info-card {
+     padding: 30px;
+     background: var(--white);
+     border: 1px solid var(--border);
+     border-radius: 22px;
+     box-shadow: var(--shadow);
+}
+
+.info-card + .info-card {
+     margin-top: 22px;
+}
+
+.info-section + .info-section {
+     margin-top: 26px;
+     padding-top: 26px;
+     border-top: 1px dashed var(--border);
+}
+
+.info-section h2 {
+     font-family: var(--heading);
+     font-size: 20px;
+     font-weight: 900;
+     margin-bottom: 10px;
+}
+
+.info-section p,
+.info-section li {
+     font-size: 16px;
+     line-height: 1.7;
+     color: var(--text);
+}
+
+.info-section p + p {
+     margin-top: 10px;
+}
+
+.info-section p a {
+     color: var(--dark);
+     font-weight: 700;
+     text-decoration: underline;
+     text-decoration-color: var(--accent-hover);
+     text-underline-offset: 3px;
+}
+
+.info-section ul {
+     margin-top: 8px;
+     padding-left: 22px;
+}
+
+.info-section li + li {
+     margin-top: 6px;
+}
+
+.info-updated {
+     margin-top: 22px;
+     font-size: 14px;
+     color: var(--muted);
+     text-align: center;
+}
+
+.info-related {
+     display: flex;
+     flex-wrap: wrap;
+     gap: 10px;
+     justify-content: center;
+     margin-top: 26px;
+}
+
+.info-related a,
+.info-button {
+     display: inline-flex;
+     align-items: center;
+     gap: 8px;
+     padding: 10px 18px;
+     border-radius: 50px;
+     border: 1px solid var(--border);
+     background: var(--white);
+     color: var(--dark);
+     font-weight: 700;
+     font-size: 14px;
+     text-decoration: none;
+}
+
+.info-related a:hover {
+     background: var(--accent-bg);
+}
+
+.info-button {
+     padding: 14px 28px;
+     border: none;
+     background: var(--accent);
+     font-size: 16px;
+     font-weight: 800;
+     cursor: pointer;
+     box-shadow: 0 8px 20px rgba(248, 202, 24, 0.35);
+}
+
+.info-button:hover {
+     background: var(--accent-hover);
+}
+
+.info-button:disabled {
+     opacity: 0.6;
+     cursor: wait;
+}
+
+/* ---------- FAQ ---------- */
+
+.info-faq details {
+     padding: 18px 0;
+     border-bottom: 1px dashed var(--border);
+}
+
+.info-faq details:last-child {
+     border-bottom: none;
+}
+
+.info-faq summary {
+     font-family: var(--heading);
+     font-size: 18px;
+     font-weight: 800;
+     cursor: pointer;
+}
+
+.info-faq details p {
+     margin-top: 10px;
+     line-height: 1.7;
+     color: var(--text);
+}
+
+/* ---------- CONTACT ---------- */
+
+.contact-grid {
+     display: grid;
+     grid-template-columns: 1fr 1.4fr;
+     gap: 22px;
+     align-items: start;
+}
+
+.contact-grid .info-card + .info-card {
+     margin-top: 0;
+}
+
+.contact-ways {
+     display: grid;
+     gap: 14px;
+     margin-top: 6px;
+}
+
+.contact-way {
+     display: flex;
+     align-items: center;
+     gap: 12px;
+     color: var(--dark);
+     text-decoration: none;
+     font-weight: 700;
+     word-break: break-word;
+}
+
+.contact-way svg {
+     flex-shrink: 0;
+     padding: 9px;
+     width: 40px;
+     height: 40px;
+     border-radius: 12px;
+     background: var(--accent-bg);
+}
+
+.contact-form {
+     display: grid;
+     gap: 14px;
+}
+
+.contact-form .contact-row {
+     display: grid;
+     grid-template-columns: 1fr 1fr;
+     gap: 14px;
+}
+
+.contact-form label {
+     display: grid;
+     gap: 6px;
+     font-size: 14px;
+     font-weight: 700;
+}
+
+.contact-form input,
+.contact-form select,
+.contact-form textarea {
+     width: 100%;
+     padding: 12px 14px;
+     border: 1px solid var(--border);
+     border-radius: 12px;
+     background: #fffdf9;
+     font: inherit;
+     font-weight: 500;
+     color: var(--dark);
+}
+
+.contact-form textarea {
+     min-height: 130px;
+     resize: vertical;
+}
+
+.contact-form input:focus,
+.contact-form select:focus,
+.contact-form textarea:focus {
+     outline: 2px solid var(--accent);
+     border-color: transparent;
+}
+
+.contact-honeypot {
+     position: absolute;
+     left: -9999px;
+     width: 1px;
+     height: 1px;
+     overflow: hidden;
+}
+
+.contact-status {
+     padding: 12px 14px;
+     border-radius: 12px;
+     font-weight: 600;
+}
+
+.contact-status.ok {
+     background: #e9f8ef;
+     color: #1d7a45;
+}
+
+.contact-status.error {
+     background: #fdecef;
+     color: #b3324a;
+}
+
+/* ---------- NOT FOUND ---------- */
+
+.info-notfound {
+     text-align: center;
+}
+
+.info-notfound .info-emoji {
+     font-size: 64px;
+}
+
+.info-notfound .info-related {
+     margin-top: 20px;
+}
+
+@media (max-width: 760px) {
+     .info-card {
+          padding: 22px;
+     }
+
+     .contact-grid,
+     .contact-form .contact-row {
+          grid-template-columns: 1fr;
+     }
+}

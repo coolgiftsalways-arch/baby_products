@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Outlet, Navigate } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import SmoothScroll from "./components/SmoothScroll";
@@ -17,6 +17,9 @@ import ProductDetail from "./pages/ProductDetail";
 const Cart = lazy(() => import("./pages/Cart"));
 const Checkout = lazy(() => import("./pages/Checkout"));
 const OrderResult = lazy(() => import("./pages/OrderResult"));
+const Contact = lazy(() => import("./pages/Contact"));
+const InfoPage = lazy(() => import("./pages/InfoPage"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 // The admin panel is loaded only when someone opens /admin.
 const AdminLayout = lazy(() => import("./Admin/AdminLayout"));
@@ -66,6 +69,15 @@ function App() {
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/order-success" element={<OrderResult success />} />
             <Route path="/order-failed" element={<OrderResult />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/faq" element={<InfoPage page="faq" key="faq" />} />
+            <Route path="/shipping-policy" element={<InfoPage page="shipping-policy" key="shipping-policy" />} />
+            <Route path="/returns" element={<InfoPage page="returns" key="returns" />} />
+            <Route path="/refund-policy" element={<Navigate to="/returns" replace />} />
+            <Route path="/cancellation-policy" element={<InfoPage page="cancellation-policy" key="cancellation-policy" />} />
+            <Route path="/privacy-policy" element={<InfoPage page="privacy-policy" key="privacy-policy" />} />
+            <Route path="/terms" element={<InfoPage page="terms" key="terms" />} />
+            <Route path="*" element={<NotFound />} />
           </Route>
 
           {/* ADMIN ROUTES */}

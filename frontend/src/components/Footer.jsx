@@ -88,6 +88,9 @@ const WhatsAppIcon = () => (
 const Footer = () => {
   // Contact links from Admin → Settings.
   const support = useStoreConfig()?.support || {};
+  const instagram = support.instagram || BUSINESS.instagram;
+  const email = support.email || BUSINESS.email;
+  const whatsapp = String(support.whatsapp || BUSINESS.whatsapp || "").replace(/\D/g, "");
   const quickLinks = [
     { name: "Home", path: "/", icon: Home },
     { name: "Shop", path: "/shop", icon: ShoppingBag },
@@ -131,7 +134,9 @@ const Footer = () => {
   const supportLinks = [
     { name: "Contact Us", path: "/contact", icon: Headphones },
     { name: "FAQs", path: "/faq", icon: CircleHelp },
+    { name: "Shipping Policy", path: "/shipping-policy", icon: Truck },
     { name: "Returns & Refunds", path: "/returns", icon: RefreshCw },
+    { name: "Cancellation Policy", path: "/cancellation-policy", icon: FileText },
     { name: "Privacy Policy", path: "/privacy-policy", icon: ShieldCheck },
     { name: "Terms & Conditions", path: "/terms", icon: FileText },
   ];
@@ -150,7 +155,7 @@ const Footer = () => {
             </div>
 
             <div className="footer-logo-text">
-              <h2>BabyGadgete</h2>
+              <h2>Mumma's Toddler</h2>
               <span>Baby Gadgets & Smart Essentials</span>
             </div>
           </Link>
@@ -265,8 +270,9 @@ const Footer = () => {
 
             <div className="footer-social-icons">
 
+              {instagram && (
               <a
-                href={support.instagram || "https://www.instagram.com/"}
+                href={instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-instagram"
@@ -274,17 +280,21 @@ const Footer = () => {
               >
                 <InstagramIcon />
               </a>
+              )}
 
+              {email && (
               <a
-                href={`mailto:${support.email || BUSINESS.email}`}
+                href={`mailto:${email}`}
                 className="social-gmail"
                 aria-label="Gmail"
               >
                 <GmailIcon />
               </a>
+              )}
 
+              {whatsapp && (
               <a
-                href={`https://wa.me/${support.whatsapp || BUSINESS.whatsapp}`}
+                href={`https://wa.me/${whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="social-whatsapp"
@@ -292,6 +302,7 @@ const Footer = () => {
               >
                 <WhatsAppIcon />
               </a>
+              )}
 
             </div>
 
@@ -305,7 +316,7 @@ const Footer = () => {
       <div className="footer-bottom">
 
         <div className="footer-copyright">
-          © {new Date().getFullYear()} BabyGadgete. All Rights Reserved.
+          © {new Date().getFullYear()} Mumma's Toddler. All Rights Reserved.
         </div>
 
         <div className="footer-payment">

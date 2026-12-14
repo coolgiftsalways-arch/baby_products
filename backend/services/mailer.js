@@ -4,7 +4,7 @@
 //   SMTP_PORT=465
 //   SMTP_USER=orders@yourdomain.com
 //   SMTP_PASS=the mailbox password / Gmail app password
-//   MAIL_FROM="BabyGadgete <orders@yourdomain.com>"
+//   MAIL_FROM="Mumma's Toddler <orders@yourdomain.com>"
 //
 // If SMTP is not configured every send is skipped quietly — orders keep
 // working, they just don't produce emails.

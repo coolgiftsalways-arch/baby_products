@@ -311,14 +311,14 @@ const Navbar = () => {
         <Link to="/" className="navbar-logo" onClick={closeMenu}>
           <img
             src="/favicon.png"
-            alt="BabyGadgete logo"
+            alt="Mumma's Toddler logo"
             className="navbar-logo-image"
             width="44"
             height="44"
           />
 
           <div className="navbar-logo-text">
-            <span className="navbar-brand">BabyGadgete</span>
+            <span className="navbar-brand">Mumma's Toddler</span>
             <span className="navbar-tagline">
               Baby Gadgets & Smart Essentials
             </span>
@@ -386,7 +386,7 @@ const Navbar = () => {
         }`}
       >
         <div className="mobile-navigation-header">
-          <span>Explore BabyGadgete</span>
+          <span>Explore Mumma's Toddler</span>
           <ArrowRight size={19} />
         </div>
 

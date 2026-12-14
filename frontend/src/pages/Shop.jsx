@@ -302,7 +302,7 @@ const Shop = () => {
           <div className="shop-results-heading">
             <div>
               <span className="shop-small-label">
-                THE BABYGADGETE COLLECTION
+                THE MUMMA'S TODDLER COLLECTION
               </span>
 
               <h2>
@@ -380,7 +380,7 @@ const Shop = () => {
       <section className="shop-bottom-note">
         <span>♡</span>
         <p>
-          Little smiles, big memories. Thank you for shopping with BabyGadgete.
+          Little smiles, big memories. Thank you for shopping with Mumma's Toddler.
         </p>
         <span>♡</span>
       </section>

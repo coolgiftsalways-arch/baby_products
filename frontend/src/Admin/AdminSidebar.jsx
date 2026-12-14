@@ -150,7 +150,7 @@ const AdminSidebar = () => {
         <div className="gad-admin-brand">
           <div className="gad-admin-logo">
           <span className="gad-admin-logo-icon"><Baby size={26} strokeWidth={2.2} /></span>
-          <span className="gad-admin-logo-name">BabyGadgete</span>
+          <span className="gad-admin-logo-name">Mumma's Toddler</span>
         </div>
 
           <p>ADMIN PANEL</p>

@@ -30,7 +30,7 @@ export async function exportSubscribers(req, res) {
 
   res.set({
     "Content-Type": "text/csv; charset=utf-8",
-    "Content-Disposition": 'attachment; filename="babygadgete-subscribers.csv"',
+    "Content-Disposition": 'attachment; filename="mummastoddler-subscribers.csv"',
     "Cache-Control": "no-store",
   });
   res.send(

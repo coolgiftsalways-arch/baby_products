@@ -34,7 +34,7 @@ const AdminLogin = () => {
       <form className="gad-login-card" onSubmit={submit}>
         <div className="gad-login-logo">
           <span className="gad-admin-logo-icon"><Baby size={26} strokeWidth={2.2} /></span>
-          <span className="gad-admin-logo-name">BabyGadgete</span>
+          <span className="gad-admin-logo-name">Mumma's Toddler</span>
         </div>
         <span className="gad-login-eyebrow">ADMIN PANEL</span>
         <h1>

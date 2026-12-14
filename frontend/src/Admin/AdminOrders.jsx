@@ -89,7 +89,7 @@ const AdminOrders = () => {
   const openOrder = (id) => setParams(id ? { open: id } : {});
 
   const exportOrders = () =>
-    adminDownload(`/orders/export.csv?${filters()}`, "babygadgete-orders.csv").catch((err) =>
+    adminDownload(`/orders/export.csv?${filters()}`, "mummastoddler-orders.csv").catch((err) =>
       alert(err.message),
     );
 
@@ -109,7 +109,7 @@ const AdminOrders = () => {
     <div className="gad-orders-page">
       <header className="gad-orders-header">
         <div>
-          <span className="gad-orders-eyebrow">BABYGADGETE / SALES & FULFILMENT</span>
+          <span className="gad-orders-eyebrow">MUMMA'S TODDLER / SALES & FULFILMENT</span>
           <h1>Orders<span>.</span></h1>
           <p>Every order, every detail — all in one place.</p>
         </div>
@@ -829,6 +829,7 @@ function CourierSection({ order, onUpdated, provider: P }) {
   });
   const [parcel, setParcel] = useState(() => parcelFrom(order.parcel));
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset the form when a different order (or its saved parcel) is shown
     setParcel(parcelFrom(order.parcel));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [order._id, order.parcel?.weightKg, order.parcel?.lengthCm, order.parcel?.breadthCm, order.parcel?.heightCm]);
@@ -893,6 +894,7 @@ function CourierSection({ order, onUpdated, provider: P }) {
 
   // Opening an order that's waiting in the courier service checks whether a courier was booked there.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loading data from the server is what this effect is for
     if (waitingForCourier) sync(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [order._id]);
@@ -911,9 +913,12 @@ function CourierSection({ order, onUpdated, provider: P }) {
     } finally {
       setLoadingCouriers(false);
     }
+    // parcelBody() only reads the parcel fields listed here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [order._id, P.base, parcel.weightKg, parcel.lengthCm, parcel.breadthCm, parcel.heightCm]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loading data from the server is what this effect is for
     if (showBooking && !courierInfo) loadCouriers();
   }, [showBooking, courierInfo, loadCouriers]);
 

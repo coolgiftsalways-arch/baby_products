@@ -177,7 +177,7 @@ const AdminSettings = () => {
     <div className="gad-products-page gad-settings-page">
       <header className="gad-products-header">
         <div>
-          <span className="gad-products-eyebrow">BABYGADGETE / STORE</span>
+          <span className="gad-products-eyebrow">MUMMA'S TODDLER / STORE</span>
           <h1>SETTINGS<span>.</span></h1>
           <p>Change how your shop works — no coding or redeploy needed. Changes apply as soon as you save.</p>
         </div>

@@ -138,7 +138,7 @@ const AdminReviews = () => {
     <div className="gad-products-page">
       <header className="gad-products-header">
         <div>
-          <span className="gad-products-eyebrow">BABYGADGETE / TRUST</span>
+          <span className="gad-products-eyebrow">MUMMA'S TODDLER / TRUST</span>
           <h1>Reviews<span>.</span></h1>
           <p>Approve reviews from your product pages, or add ones customers send you on WhatsApp.</p>
         </div>

@@ -129,6 +129,7 @@ const AdminProducts = () => {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loading data from the server is what this effect is for
     load();
   }, [load]);
 
@@ -352,7 +353,7 @@ const AdminProducts = () => {
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "babygadgete-products.csv";
+    anchor.download = "mummastoddler-products.csv";
     anchor.click();
     URL.revokeObjectURL(url);
   };
@@ -361,7 +362,7 @@ const AdminProducts = () => {
     <div className="gad-products-page">
       <header className="gad-products-header">
         <div>
-          <span className="gad-products-eyebrow">BABYGADGETE / CATALOGUE CONTROL</span>
+          <span className="gad-products-eyebrow">MUMMA'S TODDLER / CATALOGUE CONTROL</span>
           <h1>Products<span>.</span></h1>
           <p>Add products, manage pricing, update images and keep stock in check.</p>
         </div>
@@ -407,7 +408,7 @@ const AdminProducts = () => {
           <div>
             <span className="gad-products-eyebrow">YOUR INVENTORY</span>
             <h2>All <span>products.</span></h2>
-            <p>Manage every item available in your BabyGadgete store.</p>
+            <p>Manage every item available in your Mumma's Toddler store.</p>
           </div>
           <div className="gad-products-inventory-value">
             <small>INVENTORY VALUE</small>
@@ -553,7 +554,7 @@ const AdminProducts = () => {
         </div>
         <footer className="gad-products-table-footer">
           <span>Showing <strong>{filteredProducts.length}</strong> of <strong>{products.length}</strong> products</span>
-          <span>BABYGADGETE® PRODUCT CATALOGUE</span>
+          <span>MUMMA'S TODDLER® PRODUCT CATALOGUE</span>
         </footer>
       </section>
 

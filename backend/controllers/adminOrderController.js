@@ -369,7 +369,7 @@ export async function exportOrders(req, res) {
 
   res.set({
     "Content-Type": "text/csv; charset=utf-8",
-    "Content-Disposition": 'attachment; filename="babygadgete-orders.csv"',
+    "Content-Disposition": 'attachment; filename="mummastoddler-orders.csv"',
     "Cache-Control": "no-store",
   });
   res.send(toCsv(rows));

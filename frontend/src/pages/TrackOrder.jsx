@@ -15,7 +15,9 @@ import {
 
 import "../Style/TrackOrder.css";
 
-import { products, formatPrice } from "../data/products";
+import { api } from "../shopApi";
+
+const formatPrice = (price) => `₹${Number(price || 0).toLocaleString("en-IN")}`;
 
 const orderSteps = [
   { key: "placed", label: "Order Placed", icon: PackageCheck },
@@ -25,61 +27,71 @@ const orderSteps = [
   { key: "delivered", label: "Delivered", icon: HomeIcon },
 ];
 
-/*
-  DEMO DATA
-  There is no backend yet, so any order ID like "BG10234" shows this
-  sample order. Replace getOrder() with a real API call later, e.g.
-  axios.get(`/api/orders/${orderId}?phone=${phone}`).
-*/
-const getOrder = (orderId) => ({
-  id: orderId,
-  placedOn: "8 Dec 2026",
-  expectedOn: "12 Dec 2026",
-  currentStep: 2,
-  courier: "Delhivery",
-  trackingNumber: "DLV7845120963",
-  address: "Flat 12B, Green Park Society, Andheri West, Mumbai 400058",
-  items: [
-    { ...products[0], quantity: 1 },
-    { ...products[5], quantity: 2 },
-  ],
-  history: [
-    { date: "10 Dec, 09:15 AM", text: "Shipped from Mumbai warehouse" },
-    { date: "9 Dec, 06:40 PM", text: "Packed and ready to ship" },
-    { date: "8 Dec, 11:20 AM", text: "Order placed and payment confirmed" },
-  ],
-});
+// Order status from the server -> step on the progress bar.
+const STEP_FOR_STATUS = {
+  pending: 0,
+  processing: 1,
+  shipped: 2,
+  out_for_delivery: 3,
+  delivered: 4,
+};
+
+const formatDate = (value, withTime = false) => {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: withTime ? undefined : "numeric",
+    ...(withTime && { hour: "numeric", minute: "2-digit" }),
+    timeZone: "Asia/Kolkata",
+  });
+};
+
+const expectedText = (estimate) => {
+  if (!estimate?.to) return "We'll update this soon";
+  const from = formatDate(estimate.from);
+  const to = formatDate(estimate.to);
+  return from && from !== to ? `${from} – ${to}` : to;
+};
 
 const TrackOrder = () => {
   const [orderId, setOrderId] = useState("");
-  const [phone, setPhone] = useState("");
   const [order, setOrder] = useState(null);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-    const cleanId = orderId.trim().toUpperCase();
+    const cleanId = orderId.trim().toUpperCase().replace(/^#/, "").replace(/\s+/g, "");
 
-    if (!/^BG\d{4,}$/.test(cleanId)) {
+    if (cleanId.length < 6) {
       setOrder(null);
-      setError("Please enter a valid Order ID, for example BG10234.");
-      return;
-    }
-
-    if (!/^[6-9]\d{9}$/.test(phone.trim())) {
-      setOrder(null);
-      setError("Please enter the 10-digit mobile number used for the order.");
+      setError("Please enter your order number exactly as shown in your confirmation email, for example BBG-7K3M9QX2.");
       return;
     }
 
     setError("");
-    setOrder(getOrder(cleanId));
+    setLoading(true);
+    try {
+      const data = await api(`/orders/${encodeURIComponent(cleanId)}/tracking`);
+      setOrder(data.order);
+    } catch (err) {
+      setOrder(null);
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const total = order
-    ? order.items.reduce((sum, item) => sum + item.price * item.quantity, 0)
-    : 0;
+  const cancelled = order?.status === "cancelled";
+  const currentStep = order ? (STEP_FOR_STATUS[order.status] ?? 0) : 0;
+  // Courier scans first (newest first), otherwise our own order updates.
+  const history = order
+    ? (order.courierEvents?.length ? order.courierEvents : order.timeline || []).filter((entry) => entry.message)
+    : [];
 
   return (
     <main className="track-page">
@@ -94,8 +106,7 @@ const TrackOrder = () => {
 
           <h1>Track Your Order 📦</h1>
           <p>
-            Enter your Order ID and mobile number to see where your baby gadgets
-            are.
+            Enter your order number to see where your parcel is.
           </p>
         </div>
       </section>
@@ -104,35 +115,24 @@ const TrackOrder = () => {
       <section className="track-form-wrap">
         <form className="track-form" onSubmit={handleSubmit}>
           <label>
-            Order ID
+            Order Number
             <input
               type="text"
-              placeholder="e.g. BG10234"
+              placeholder="e.g. BBG-7K3M9QX2"
+              autoComplete="off"
               value={orderId}
               onChange={(event) => setOrderId(event.target.value)}
             />
           </label>
 
-          <label>
-            Mobile Number
-            <input
-              type="tel"
-              placeholder="10-digit mobile number"
-              maxLength={10}
-              value={phone}
-              onChange={(event) =>
-                setPhone(event.target.value.replace(/\D/g, ""))
-              }
-            />
-          </label>
 
-          <button type="submit">
-            <Search size={18} /> Track Order
+          <button type="submit" disabled={loading}>
+            <Search size={18} /> {loading ? "Checking…" : "Track Order"}
           </button>
         </form>
 
         <p className="track-hint">
-          You can find your Order ID in the confirmation SMS or email.
+          You can find your order number (it starts with BBG-) in your order confirmation email or WhatsApp message.
         </p>
 
         {error && (
@@ -147,78 +147,97 @@ const TrackOrder = () => {
         <section className="track-result">
           <div className="track-summary">
             <div>
-              <span>Order ID</span>
-              <strong>{order.id}</strong>
+              <span>Order Number</span>
+              <strong>{order.orderNumber}</strong>
             </div>
             <div>
               <span>Placed On</span>
-              <strong>{order.placedOn}</strong>
+              <strong>{formatDate(order.placedAt)}</strong>
             </div>
             <div>
-              <span>Expected Delivery</span>
-              <strong>{order.expectedOn}</strong>
+              <span>{order.status === "delivered" ? "Delivered On" : "Expected Delivery"}</span>
+              <strong>
+                {order.status === "delivered"
+                  ? formatDate(order.tracking?.deliveredAt) || "Delivered"
+                  : cancelled
+                    ? "—"
+                    : expectedText(order.estimatedDelivery)}
+              </strong>
             </div>
-            <div>
-              <span>Courier</span>
-              <strong>{order.courier}</strong>
-            </div>
-            <span className="track-status">
-              {orderSteps[order.currentStep].label}
-            </span>
+            {order.tracking?.courier && (
+              <div>
+                <span>Courier</span>
+                <strong>{order.tracking.courier}</strong>
+              </div>
+            )}
+            <span className="track-status">{order.statusLabel}</span>
           </div>
 
           {/* PROGRESS */}
-          <div className="track-progress">
-            {orderSteps.map((step, index) => {
-              const Icon = step.icon;
-              const state =
-                index < order.currentStep
-                  ? "done"
-                  : index === order.currentStep
-                    ? "current"
-                    : "upcoming";
+          {!cancelled && (
+            <div className="track-progress">
+              {orderSteps.map((step, index) => {
+                const Icon = step.icon;
+                const state =
+                  index < currentStep || order.status === "delivered"
+                    ? "done"
+                    : index === currentStep
+                      ? "current"
+                      : "upcoming";
 
-              return (
-                <div className={`track-step ${state}`} key={step.key}>
-                  <div className="track-step-icon">
-                    {state === "done" ? (
-                      <Check size={20} />
-                    ) : (
-                      <Icon size={20} />
-                    )}
+                return (
+                  <div className={`track-step ${state}`} key={step.key}>
+                    <div className="track-step-icon">
+                      {state === "done" ? <Check size={20} /> : <Icon size={20} />}
+                    </div>
+                    <span>{step.label}</span>
                   </div>
-                  <span>{step.label}</span>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
 
           <div className="track-details">
             {/* HISTORY */}
             <div className="track-card">
               <h2>Shipment Updates</h2>
-              <ul className="track-history">
-                {order.history.map((entry) => (
-                  <li key={entry.date}>
-                    <strong>{entry.text}</strong>
-                    <span>{entry.date}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="track-awb">
-                Tracking No: <strong>{order.trackingNumber}</strong>
-              </p>
+              {history.length ? (
+                <ul className="track-history">
+                  {history.map((entry, index) => (
+                    <li key={`${entry.date}-${index}`}>
+                      <strong>
+                        {entry.message}
+                        {entry.location ? ` — ${entry.location}` : ""}
+                      </strong>
+                      <span>{formatDate(entry.date, true)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>No updates yet. We'll update this as soon as your parcel moves.</p>
+              )}
+              {order.tracking?.awb && (
+                <p className="track-awb">
+                  Tracking No: <strong>{order.tracking.awb}</strong>
+                  {order.tracking.trackingUrl && (
+                    <>
+                      {" "}
+                      <a href={order.tracking.trackingUrl} target="_blank" rel="noopener noreferrer">
+                        Track on courier website
+                      </a>
+                    </>
+                  )}
+                </p>
+              )}
             </div>
 
             {/* ITEMS */}
             <div className="track-card">
               <h2>Items in this Order</h2>
-              {order.items.map((item) => (
-                <div className="track-item" key={item.id}>
-                  <div
-                    className={`track-item-icon product-image-${item.color}`}
-                  >
-                    {item.icon}
+              {order.items.map((item, index) => (
+                <div className="track-item" key={`${item.slug}-${index}`}>
+                  <div className={`track-item-icon product-image-${item.color || "cream"}`}>
+                    {item.image ? <img src={item.image} alt="" /> : <Package size={20} />}
                   </div>
                   <div className="track-item-info">
                     <strong>{item.name}</strong>
@@ -230,12 +249,18 @@ const TrackOrder = () => {
 
               <div className="track-total">
                 <span>Order Total</span>
-                <strong>{formatPrice(total)}</strong>
+                <strong>{formatPrice(order.total)}</strong>
               </div>
+
+              {order.payment?.label && (
+                <div className="track-address">
+                  <span>{order.payment.label}</span>
+                </div>
+              )}
 
               <div className="track-address">
                 <MapPin size={18} />
-                <span>{order.address}</span>
+                <span>{order.shipTo}</span>
               </div>
             </div>
           </div>
