@@ -10,7 +10,7 @@ import { email as cleanEmail, isObjectId, line, phone as cleanPhone } from "../u
 // POST /api/products/:slug/notify  { email?, phone? }
 export async function requestStockAlert(req, res) {
   const slug = line(req.params.slug, 80).toLowerCase();
-  const product = await Product.findOne({ slug, status: "active" });
+  const product = await Product.findBySlug(slug, { status: "active" });
   if (!product) throw notFound("This product is no longer available.");
 
   const email = cleanEmail(req.body?.email) || "";

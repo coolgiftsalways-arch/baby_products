@@ -51,6 +51,9 @@ export const PRODUCT_CATEGORIES = [
   "Baby Carriers",
   "Safety Gadgets",
   "Feeding Gadgets",
+  "Toys & Learning",
+  "Bath Toys",
+  "Cribs & Playpens",
   "Other",
 ];
 

@@ -25,6 +25,8 @@ const productSchema = new mongoose.Schema(
     },
     // Used in the page address: /product/air-pods-pro
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    // Earlier page addresses (before a rename). Old links redirect to "slug".
+    oldSlugs: { type: [String], default: [], index: true },
     sku: {
       type: String,
       required: [true, "SKU is required."],
@@ -100,6 +102,11 @@ const productSchema = new mongoose.Schema(
 
 productSchema.index({ status: 1, sortOrder: 1, createdAt: 1 });
 
+// Finds a product by its current or any earlier page address.
+productSchema.statics.findBySlug = function findBySlug(slug, filter = {}) {
+  return this.findOne({ ...filter, $or: [{ slug }, { oldSlugs: slug }] });
+};
+
 // The shape sent to the storefront (no internal fields).
 productSchema.methods.toPublic = function toPublic() {
   const compareAt = this.compareAtPrice > this.price ? this.compareAtPrice : 0;
@@ -125,6 +132,7 @@ productSchema.methods.toPublic = function toPublic() {
     ageGroups: this.ageGroups || [],
     sizeGuide: (this.sizeGuide || []).map((row) => ({ label: row.label, value: row.value })),
     bundleItems: (this.bundleItems || []).map((item) => ({ slug: item.slug, quantity: item.quantity })),
+    oldSlugs: this.oldSlugs || [],
     createdAt: this.createdAt,
     stock: this.stock,
     inStock: this.stock > 0,

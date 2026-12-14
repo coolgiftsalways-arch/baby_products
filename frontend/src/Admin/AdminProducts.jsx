@@ -38,6 +38,14 @@ import { CSS } from "@dnd-kit/utilities";
 import { adminFetch, imageUrl, money, uploadPhoto, uploadVideo } from "./api";
 import "../Admincss/AdminProducts.css";
 
+// The short summary (max 160 characters) from the description's first line,
+// cut at a word with "…" instead of in the middle of a word.
+const summaryOf = (description) => {
+  const first = description.split("\n")[0].trim();
+  if (first.length <= 160) return first;
+  return `${first.slice(0, 159).replace(/\s+\S*$/, "").replace(/[\s,;:–-]+$/, "")}…`;
+};
+
 // Rows only move up and down while dragging.
 const lockToVertical = ({ transform }) => ({ ...transform, x: 0 });
 
@@ -299,7 +307,7 @@ const AdminProducts = () => {
       videos: form.videos,
       label: form.label.trim(),
       description,
-      shortDescription: description.split("\n")[0].slice(0, 160),
+      shortDescription: summaryOf(description),
       colors: form.colors,
       features: form.features,
       ageGroups: form.ageGroups,

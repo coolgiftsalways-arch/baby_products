@@ -60,7 +60,7 @@ export const siteOrigin = (req) => `${req.protocol}://${req.host}`;
 const absolute = (origin, url) => (!url ? "" : /^https?:\/\//i.test(url) ? url : `${origin}${url.startsWith("/") ? "" : "/"}${url}`);
 
 async function productMeta(slug, origin) {
-  const product = await Product.findOne({ slug, status: "active" });
+  const product = await Product.findBySlug(slug, { status: "active" });
   if (!product) return null;
 
   const url = `${origin}/product/${product.slug}`;
@@ -98,6 +98,22 @@ async function productMeta(slug, origin) {
     type: "product",
     schema,
   };
+}
+
+/** For an old product address (before a rename): the product's current address. */
+export async function productRedirect(req) {
+  const slug = /^\/product\/([^/]+)\/?$/.exec(req.path)?.[1];
+  if (!slug) return null;
+  let wanted;
+  try {
+    wanted = decodeURIComponent(slug).toLowerCase().slice(0, 80);
+  } catch {
+    return null;
+  }
+  const product = await Product.findOne({ oldSlugs: wanted, slug: { $ne: wanted }, status: "active" })
+    .select("slug")
+    .lean();
+  return product ? `/product/${product.slug}` : null;
 }
 
 /** Whether the storefront has a page at this address (for the 404 status). */

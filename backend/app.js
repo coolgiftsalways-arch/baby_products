@@ -20,7 +20,7 @@ import orderRoutes from "./routes/orderRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import storeRoutes from "./routes/storeRoutes.js";
 import { isAllowedOrigin } from "./utils/origins.js";
-import { isKnownPage, renderIndex, renderRobots, renderSitemap } from "./services/seo.js";
+import { isKnownPage, productRedirect, renderIndex, renderRobots, renderSitemap } from "./services/seo.js";
 import { videosDir } from "./config/videos.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -180,6 +180,10 @@ export function createApp() {
     // Read index.html on every request to avoid stale asset filenames.
     app.get(/^(?!\/api(\/|$)).*/, async (req, res, next) => {
       try {
+        // Renamed product: send old links to the new address for good (301).
+        const moved = await productRedirect(req);
+        if (moved) return res.redirect(301, moved);
+
         const indexPath = path.join(FRONTEND_DIST, "index.html");
 
         if (!fs.existsSync(indexPath)) {

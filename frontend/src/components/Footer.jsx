@@ -18,11 +18,32 @@ import {
   FileText,
   Truck,
   LockKeyhole,
+  ToyBrick,
+  Bath,
+  BedDouble,
+  Moon,
+  Droplet,
+  CupSoda,
 } from "lucide-react";
 
 import "../Style/Footer.css";
 import { BUSINESS } from "../data/business";
 import { useStoreConfig } from "../storeConfig";
+import { useCatalogue } from "../useCatalogue";
+
+const CATEGORY_ICONS = {
+  "Baby Monitors": Camera,
+  "Bottle Warmers": Milk,
+  Sterilizers: Layers,
+  "Nasal Aspirators": Droplet,
+  "Sleep Aids & Night Lights": Moon,
+  "Baby Carriers": Baby,
+  "Safety Gadgets": ShieldCheck,
+  "Feeding Gadgets": CupSoda,
+  "Toys & Learning": ToyBrick,
+  "Bath Toys": Bath,
+  "Cribs & Playpens": BedDouble,
+};
 
 // Instagram icon
 const InstagramIcon = () => (
@@ -88,6 +109,7 @@ const WhatsAppIcon = () => (
 const Footer = () => {
   // Contact links from Admin → Settings.
   const support = useStoreConfig()?.support || {};
+  const { products } = useCatalogue();
   const instagram = support.instagram || BUSINESS.instagram;
   const email = support.email || BUSINESS.email;
   const whatsapp = String(support.whatsapp || BUSINESS.whatsapp || "").replace(/\D/g, "");
@@ -98,37 +120,21 @@ const Footer = () => {
     { name: "Track Order", path: "/track-order", icon: MapPin },
   ];
 
+  // Categories that have products, most products first (up to 5).
+  const counts = products.reduce((map, product) => {
+    if (product.category && product.category !== "Other") map.set(product.category, (map.get(product.category) || 0) + 1);
+    return map;
+  }, new Map());
   const categories = [
-    {
-      name: "Baby Monitors",
-      path: "/shop?category=Baby%20Monitors",
-      icon: Camera,
-    },
-    {
-      name: "Bottle Warmers",
-      path: "/shop?category=Bottle%20Warmers",
-      icon: Milk,
-    },
-    {
-      name: "Sterilizers",
-      path: "/shop?category=Sterilizers",
-      icon: Layers,
-    },
-    {
-      name: "Baby Carriers",
-      path: "/shop?category=Baby%20Carriers",
-      icon: Baby,
-    },
-    {
-      name: "Safety Gadgets",
-      path: "/shop?category=Safety%20Gadgets",
-      icon: ShieldCheck,
-    },
-    {
-      name: "View All Categories",
-      path: "/shop",
-      icon: Grid2X2,
-    },
+    ...[...counts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([name]) => ({
+        name,
+        path: `/shop?category=${encodeURIComponent(name)}`,
+        icon: CATEGORY_ICONS[name] || Grid2X2,
+      })),
+    { name: "View All Categories", path: "/shop", icon: Grid2X2 },
   ];
 
   const supportLinks = [

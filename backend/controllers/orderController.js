@@ -82,9 +82,14 @@ async function resolveCart(rawItems, { strict }) {
   const ids = [...new Set(wanted.map((item) => item.productId).filter(Boolean))];
   const slugs = [...new Set(wanted.map((item) => item.slug).filter(Boolean))];
 
-  const products = await Product.find({ $or: [{ _id: { $in: ids } }, { slug: { $in: slugs } }] });
+  const products = await Product.find({
+    $or: [{ _id: { $in: ids } }, { slug: { $in: slugs } }, { oldSlugs: { $in: slugs } }],
+  });
   const byId = new Map(products.map((product) => [product._id.toString(), product]));
-  const bySlug = new Map(products.map((product) => [product.slug, product]));
+  // Carts saved before a product was renamed still use its old address.
+  const bySlug = new Map(
+    products.flatMap((product) => [product.slug, ...(product.oldSlugs || [])].map((slug) => [slug, product])),
+  );
 
   const maxPerItem = env.store.maxQuantityPerItem;
   const takenPerProduct = new Map();

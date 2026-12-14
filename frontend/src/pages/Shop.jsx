@@ -150,9 +150,12 @@ const Shop = () => {
     navigate("/cart");
   };
 
+  // Only categories that have products (an empty category is a dead end).
+  const usedCategories = new Set(products.map((product) => product.category));
   const categoryList = [
     { name: "All", icon: "✨" },
-    ...categories,
+    ...categories.filter((category) => !products.length || usedCategories.has(category.name)),
+    ...(products.some((product) => product.category === "Other") ? [{ name: "Other", icon: "🎁" }] : []),
     ...(products.some((product) => product.isKit)
       ? [{ name: KITS, icon: "🎁" }]
       : []),

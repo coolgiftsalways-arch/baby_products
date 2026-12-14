@@ -5,7 +5,8 @@ import { LOCAL_VIDEO_PATTERN } from "../config/videos.js";
 import { AGE_GROUPS, PRODUCT_CATEGORIES, PRODUCT_ICONS } from "../config/store.js";
 import { env } from "../config/env.js";
 import { badRequest, conflict, notFound } from "../utils/httpError.js";
-import { boolean, integer, isObjectId, line, slugify, stringList, text } from "../utils/validate.js";
+import { boolean, integer, isObjectId, line, stringList, text } from "../utils/validate.js";
+import { matchSlugToName, uniqueSlug, updateKitLinks } from "../services/productSlugs.js";
 import { CATALOGUE_SORT } from "./productController.js";
 import { deleteUnusedMedia } from "./mediaController.js";
 import { notifyBackInStock } from "./stockAlertController.js";
@@ -184,17 +185,6 @@ function cleanProductInput(body) {
   return data;
 }
 
-async function uniqueSlug(name, excludeId) {
-  const base = slugify(name);
-  let slug = base;
-
-  for (let suffix = 2; await Product.exists({ slug, _id: { $ne: excludeId } }); suffix += 1) {
-    slug = `${base}-${suffix}`;
-  }
-
-  return slug;
-}
-
 // "BB-10" after "BB-09": continues the numbering used by the starter products.
 async function nextSku() {
   const skus = await Product.find({ sku: /^BB-\d+$/ }).select("sku").lean();
@@ -295,12 +285,14 @@ export async function updateProduct(req, res) {
     if (data.sku !== product.sku) await assertSkuFree(data.sku, product._id);
   }
 
-  // The page address (slug) is deliberately left alone when a product is
-  // renamed, so links people have already shared keep working.
+  // A renamed product gets a matching page address; the old address keeps
+  // working (it redirects), so links people already shared don't break.
   const previousImages = [...product.images];
   const wasOutOfStock = product.stock <= 0;
   product.set(data);
+  const previousSlug = await matchSlugToName(product);
   await product.save();
+  await updateKitLinks(previousSlug, product.slug);
 
   // Back in stock: email everyone who asked to be told (in the background).
   if (wasOutOfStock && product.stock > 0) {

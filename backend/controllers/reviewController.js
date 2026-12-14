@@ -46,7 +46,7 @@ export async function ratingSummaries(productIds) {
 
 async function findLiveProduct(slugParam) {
   const slug = line(slugParam, 80).toLowerCase();
-  const product = await Product.findOne({ slug, status: "active" }).select("_id name slug");
+  const product = await Product.findBySlug(slug, { status: "active" }).select("_id name slug");
   if (!product) throw notFound("This product is no longer available.");
   return product;
 }

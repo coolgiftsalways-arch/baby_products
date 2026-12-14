@@ -52,7 +52,12 @@ export const STARTER_PRODUCTS = raw.map(
 export async function seedProducts() {
   let added = 0;
   for (const p of STARTER_PRODUCTS) {
-    const r = await Product.updateOne({ slug: p.slug }, { $setOnInsert: p }, { upsert: true });
+    // Skip starter products you renamed (old address or SKU still known).
+    const r = await Product.updateOne(
+      { $or: [{ slug: p.slug }, { oldSlugs: p.slug }, { sku: p.sku }] },
+      { $setOnInsert: p },
+      { upsert: true },
+    );
     added += r.upsertedCount;
   }
   return added;

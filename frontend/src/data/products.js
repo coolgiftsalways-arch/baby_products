@@ -9,6 +9,9 @@ export const categories = [
   { name: "Baby Carriers", icon: "👶", color: "purple" },
   { name: "Safety Gadgets", icon: "🛡️", color: "cream" },
   { name: "Feeding Gadgets", icon: "🥤", color: "sky" },
+  { name: "Toys & Learning", icon: "🧸", color: "peach" },
+  { name: "Bath Toys", icon: "🛁", color: "blue" },
+  { name: "Cribs & Playpens", icon: "🛏️", color: "lavender" },
 ];
 
 export const products = [

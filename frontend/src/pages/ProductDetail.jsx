@@ -512,6 +512,10 @@ const ProductDetail = () => {
 
   const product = products.find((item) => item.slug === id);
 
+  // Renamed product: its old address moves to the new one.
+  const renamed = !product && products.find((item) => item.oldSlugs?.includes(id));
+  if (renamed) return <Navigate to={`/product/${renamed.slug}`} replace />;
+
   if (!product) {
     return (
       <main className="pd-page">
