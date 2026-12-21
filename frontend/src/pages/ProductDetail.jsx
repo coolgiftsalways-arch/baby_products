@@ -38,6 +38,31 @@ import { dayText, priceOptions } from "../utils/pricing";
 
 // The price block: best price up front, then each way to pay with its price,
 // saving and delivery time, so shoppers see exactly what they'll pay.
+// One compact row per way to pay: [dot] name + short note .... price
+function PayOption({ value, chosen, choosable, onSelect, icon: Icon, title, badge, price, note }) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={chosen === value}
+      className={`pd-pay-option ${chosen === value ? "selected" : ""}`}
+      onClick={() => onSelect(value)}
+      disabled={!choosable}
+    >
+      <span className="pd-pay-radio" aria-hidden="true" />
+      <span className="pd-pay-body">
+        <span className="pd-pay-head">
+          <Icon size={16} />
+          <strong>{title}</strong>
+          {badge && <span className="pd-pay-badge">{badge}</span>}
+        </span>
+        <span className="pd-pay-note">{note}</span>
+      </span>
+      <span className="pd-pay-price">{formatPrice(price)}</span>
+    </button>
+  );
+}
+
 function PriceBlock({ product, method, onSelect }) {
   const config = useStoreConfig();
   const prices = priceOptions(product, config);
@@ -59,86 +84,62 @@ function PriceBlock({ product, method, onSelect }) {
     );
   }
 
+  const freeDelivery = config?.shipping && !config.shipping.fee;
+
   return (
     <>
       <div className="pd-price">
         <strong>{formatPrice(prices.best)}</strong>
-        {prices.mrp > prices.best && <del>MRP {formatPrice(prices.mrp)}</del>}
+        {prices.mrp > prices.best && <del>{formatPrice(prices.mrp)}</del>}
         {prices.bestSave.percent > 0 && <span>{prices.bestSave.percent}% OFF</span>}
       </div>
-      {prices.bestSave.amount > 0 && (
-        <p className="pd-save-line">
-          You save <b>{formatPrice(prices.bestSave.amount)}</b>
-          {upi && " when you pay by UPI"} · Inclusive of all taxes
-        </p>
-      )}
+      <p className="pd-tax">
+        Inclusive of all taxes{freeDelivery && " · Free delivery"}
+      </p>
 
       <div className="pd-pay-options" role="radiogroup" aria-label="Choose how to pay">
         {upi && (
-          <button
-            type="button"
-            role="radio"
-            aria-checked={chosen === "upi"}
-            className={`pd-pay-option best ${chosen === "upi" ? "selected" : ""}`}
-            onClick={() => onSelect("upi")}
-            disabled={!choosable}
-          >
-            <div className="pd-pay-head">
-              <span className="pd-pay-radio" aria-hidden="true" />
-              <Wallet size={18} />
-              <strong>Pay by UPI</strong>
-              <span className="pd-pay-badge">Best price</span>
-            </div>
-            <div className="pd-pay-price">{formatPrice(upi.price)}</div>
-            <div className="pd-pay-note">
-              Extra {upi.extraPercent}% off · You save {formatPrice(upi.save.amount)} ({upi.save.percent}%)
-              {dayText(upi.delivery) && <> · Delivery in {dayText(upi.delivery)}</>}
-            </div>
-          </button>
+          <PayOption
+            {...{ chosen, choosable, onSelect }}
+            value="upi"
+            icon={Wallet}
+            title="Pay by UPI"
+            badge={cod && cod.price > upi.price ? `Extra ${upi.extraPercent}% off` : ""}
+            price={upi.price}
+            note={[
+              upi.save.amount > 0 && `Save ${formatPrice(upi.save.amount)}`,
+              dayText(upi.delivery) && `${dayText(upi.delivery)}`,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          />
         )}
         {cod && (
-          <button
-            type="button"
-            role="radio"
-            aria-checked={chosen === "cod"}
-            className={`pd-pay-option ${chosen === "cod" ? "selected" : ""}`}
-            onClick={() => onSelect("cod")}
-            disabled={!choosable}
-          >
-            <div className="pd-pay-head">
-              <span className="pd-pay-radio" aria-hidden="true" />
-              <Truck size={18} />
-              <strong>Cash on Delivery</strong>
-            </div>
-            <div className="pd-pay-price">{formatPrice(cod.price)}</div>
-            <div className="pd-pay-note">
-              {cod.save.amount > 0 && <>You save {formatPrice(cod.save.amount)} ({cod.save.percent}%) · </>}
-              {cod.advance > 0
-                ? <>Pay {formatPrice(cod.advance)} online now, {formatPrice(Math.max(0, cod.price - cod.advance))} on delivery</>
-                : <>Pay in cash when it arrives</>}
-              {dayText(cod.delivery) && <> · Delivery in {dayText(cod.delivery)}</>}
-            </div>
-          </button>
+          <PayOption
+            {...{ chosen, choosable, onSelect }}
+            value="cod"
+            icon={Truck}
+            title="Cash on Delivery"
+            price={cod.price}
+            note={[
+              cod.advance > 0 && `${formatPrice(cod.advance)} now + ${formatPrice(Math.max(0, cod.price - cod.advance))} later`,
+              dayText(cod.delivery) && `${dayText(cod.delivery)}`,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          />
         )}
-        {upi && cod && cod.price > upi.price && (
-          <p className="pd-pay-tip">
-            {chosen === "cod" ? (
-              <>
-                💡 Switch to UPI and save {formatPrice(cod.price - upi.price)} more.{" "}
-                <button type="button" className="pd-pay-switch" onClick={() => onSelect("upi")}>
-                  Pay by UPI instead
-                </button>
-              </>
-            ) : (
-              <>💡 Paying by UPI saves you {formatPrice(cod.price - upi.price)} more than Cash on Delivery.</>
-            )}
-          </p>
-        )}
-        {config?.shipping && !config.shipping.fee && <p className="pd-pay-free">🚚 Free delivery across India</p>}
       </div>
+
+      {chosen === "cod" && upi && cod && cod.price > upi.price && (
+        <button type="button" className="pd-pay-switch" onClick={() => onSelect("upi")}>
+          💡 Save {formatPrice(cod.price - upi.price)} more with UPI →
+        </button>
+      )}
     </>
   );
 }
+
 
 // Shown while a product has no photos or videos yet.
 const emojiViews = [

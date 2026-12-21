@@ -686,34 +686,28 @@
    PAYMENT & DELIVERY INFO, LOW STOCK, SAFETY
 ========================================== */
 
-.pd-save-line {
-     margin-top: 6px;
-     font-size: 14px;
-     color: var(--muted);
-}
-
-.pd-save-line b {
-     color: #e23d68;
-}
-
 .pd-pay-options {
-     margin-top: 16px;
+     margin-top: 14px;
      display: grid;
-     grid-template-columns: 1fr 1fr;
-     gap: 10px;
+     gap: 8px;
+     max-width: 520px;
 }
 
 .pd-pay-option {
      width: 100%;
-     padding: 14px;
+     display: grid;
+     grid-template-columns: auto 1fr auto;
+     align-items: center;
+     gap: 12px;
+     padding: 12px 14px;
      border: 1.5px solid var(--border);
-     border-radius: 16px;
+     border-radius: 14px;
      background: var(--white);
      color: var(--dark);
      font: inherit;
      text-align: left;
      cursor: pointer;
-     transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+     transition: border-color 0.2s, background 0.2s;
 }
 
 .pd-pay-option:hover:not(:disabled) {
@@ -725,9 +719,9 @@
 }
 
 .pd-pay-option.selected {
-     border: 2px solid #2ecc71;
+     border-color: #2ecc71;
      background: #f2fbf6;
-     box-shadow: 0 6px 18px rgba(46, 204, 113, 0.15);
+     box-shadow: inset 0 0 0 1px #2ecc71;
 }
 
 .pd-pay-option:focus-visible {
@@ -735,11 +729,9 @@
      outline-offset: 2px;
 }
 
-/* Radio dot */
 .pd-pay-radio {
      width: 18px;
      height: 18px;
-     flex-shrink: 0;
      border: 2px solid #c9c3cd;
      border-radius: 50%;
      background: var(--white);
@@ -754,15 +746,11 @@
      display: none;
 }
 
-.pd-pay-switch {
-     padding: 0;
-     border: 0;
-     background: none;
-     color: #1e8449;
-     font: inherit;
-     font-weight: 900;
-     text-decoration: underline;
-     cursor: pointer;
+.pd-pay-body {
+     min-width: 0;
+     display: flex;
+     flex-direction: column;
+     gap: 2px;
 }
 
 .pd-pay-head {
@@ -770,11 +758,11 @@
      align-items: center;
      flex-wrap: wrap;
      gap: 6px;
-     font-size: 14px;
+     font-size: 15px;
 }
 
 .pd-pay-head svg {
-     color: #c58b00;
+     color: #8a8490;
 }
 
 .pd-pay-option.selected .pd-pay-head svg {
@@ -782,48 +770,59 @@
 }
 
 .pd-pay-badge {
-     padding: 2px 8px;
+     padding: 2px 7px;
      border-radius: 999px;
      background: #1e8449;
      color: #ffffff;
      font-size: 10px;
-     font-weight: 900;
-     text-transform: uppercase;
-     letter-spacing: 0.3px;
-}
-
-.pd-pay-price {
-     margin-top: 6px;
-     font-family: var(--heading);
-     font-size: 24px;
-     font-weight: 900;
+     font-weight: 800;
+     white-space: nowrap;
 }
 
 .pd-pay-note {
-     margin-top: 4px;
      font-size: 12.5px;
-     line-height: 1.45;
-     color: var(--text);
+     color: var(--muted);
 }
 
-.pd-pay-tip,
-.pd-pay-free {
-     grid-column: 1 / -1;
-     margin: 0;
-     font-size: 13.5px;
-     font-weight: 700;
-     color: var(--text);
+.pd-pay-price {
+     font-family: var(--heading);
+     font-size: 20px;
+     font-weight: 900;
+     white-space: nowrap;
 }
 
-.pd-pay-tip {
-     padding: 10px 14px;
-     border-radius: 12px;
-     background: #fff8dc;
+.pd-pay-switch {
+     margin-top: 8px;
+     padding: 0;
+     border: 0;
+     background: none;
+     color: #1e8449;
+     font: inherit;
+     font-size: 14px;
+     font-weight: 800;
+     cursor: pointer;
 }
 
-@media (max-width: 420px) {
-     .pd-pay-options {
-          grid-template-columns: 1fr;
+.pd-pay-switch:hover {
+     text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+     .pd-pay-option {
+          gap: 10px;
+          padding: 11px 12px;
+     }
+
+     .pd-pay-head {
+          font-size: 14px;
+     }
+
+     .pd-pay-note {
+          font-size: 12px;
+     }
+
+     .pd-pay-price {
+          font-size: 18px;
      }
 }
 
