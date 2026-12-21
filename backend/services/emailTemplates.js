@@ -122,7 +122,7 @@ function layout({ preheader, eyebrow, title, intro, body, footerNote }) {
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
     <tr><td bgcolor="${COLORS.blue}" style="padding:22px 28px;border-radius:14px 14px 0 0;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-        <td style="font-family:${HEADING_FONT};font-size:28px;line-height:1;letter-spacing:-0.5px;color:${COLORS.cream};">BabyGadget<span style="color:${COLORS.yellow};">e</span><sup style="font-family:${BODY_FONT};font-size:10px;">&reg;</sup></td>
+        <td style="font-family:${HEADING_FONT};font-size:28px;line-height:1;letter-spacing:-0.5px;color:${COLORS.cream};">${esc(env.store.name || "Mumma's Toddler")}</td>
         <td align="right" style="font-family:${BODY_FONT};font-size:10px;font-weight:700;letter-spacing:1.8px;color:${COLORS.cream};text-transform:uppercase;">${esc(eyebrow || "")}</td>
       </tr></table>
     </td></tr>
@@ -136,7 +136,7 @@ function layout({ preheader, eyebrow, title, intro, body, footerNote }) {
     <tr><td bgcolor="${COLORS.black}" style="padding:22px 28px;border-radius:0 0 14px 14px;font-family:${BODY_FONT};font-size:12px;line-height:1.7;color:${COLORS.cream};">
       ${footerNote ? `<p style="margin:0 0 10px;">${footerNote}</p>` : ""}
       ${support ? `<p style="margin:0 0 10px;">Need help? ${support}</p>` : ""}
-      <p style="margin:0;color:#a9a79c;font-size:11px;letter-spacing:1px;text-transform:uppercase;">${esc(env.store.name)} &mdash; Good tech. Better life.</p>
+      <p style="margin:0;color:#a9a79c;font-size:11px;letter-spacing:1px;text-transform:uppercase;">${esc(env.store.name)} &mdash; Smart baby gadgets for happier parenting.</p>
     </td></tr>
   </table>
 </td></tr>

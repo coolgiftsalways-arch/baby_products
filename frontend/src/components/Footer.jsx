@@ -26,7 +26,9 @@ import {
   CupSoda,
 } from "lucide-react";
 
+import { useState } from "react";
 import "../Style/Footer.css";
+import { api } from "../shopApi";
 import { BUSINESS } from "../data/business";
 import { useStoreConfig } from "../storeConfig";
 import { useCatalogue } from "../useCatalogue";
@@ -106,9 +108,77 @@ const WhatsAppIcon = () => (
   </svg>
 );
 
+const FacebookIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none">
+    <path
+      d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v6h4v-6h3l1-4h-4V8Z"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+const YouTubeIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none">
+    <rect x="2.5" y="5.5" width="19" height="13" rx="4" stroke="currentColor" strokeWidth="2" />
+    <path d="M10 9.5v5l4.5-2.5L10 9.5Z" fill="currentColor" />
+  </svg>
+);
+
+// Email sign-up: offers and new arrivals (POST /api/newsletter).
+const Newsletter = () => {
+  const [email, setEmail] = useState("");
+  const [state, setState] = useState({ status: "idle", message: "" });
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setState({ status: "sending", message: "" });
+    try {
+      const { message } = await api("/newsletter", { body: { email } });
+      setState({ status: "done", message: message || "Thank you for joining!" });
+      setEmail("");
+      window.fbq?.("track", "Lead", { content_name: "Newsletter" });
+    } catch (error) {
+      setState({ status: "error", message: error.message });
+    }
+  };
+
+  return (
+    <form className="footer-newsletter" onSubmit={submit}>
+      <div className="footer-newsletter-text">
+        <strong>Get offers &amp; new arrivals first 💌</strong>
+        <span>Parenting tips and members-only deals. No spam.</span>
+      </div>
+      <div className="footer-newsletter-row">
+        <input
+          type="email"
+          required
+          placeholder="Your email address"
+          aria-label="Email address"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+        <button type="submit" disabled={state.status === "sending"}>
+          {state.status === "sending" ? "Joining…" : "Join"}
+        </button>
+      </div>
+      {state.message && (
+        <p className={`footer-newsletter-message ${state.status === "error" ? "error" : ""}`} role="status">
+          {state.message}
+        </p>
+      )}
+    </form>
+  );
+};
+
 const Footer = () => {
   // Contact links from Admin → Settings.
-  const support = useStoreConfig()?.support || {};
+  const config = useStoreConfig();
+  const support = config?.support || {};
+  const legal = config?.business || {};
+  const facebook = support.facebook;
+  const youtube = support.youtube;
   const { products } = useCatalogue();
   const instagram = support.instagram || BUSINESS.instagram;
   const email = support.email || BUSINESS.email;
@@ -149,6 +219,8 @@ const Footer = () => {
 
   return (
     <footer className="footer">
+
+      <Newsletter />
 
       <div className="footer-main">
 
@@ -271,7 +343,7 @@ const Footer = () => {
           {/* SOCIAL ICONS */}
           <div className="footer-social">
 
-            <h3>Follow Us</h3>
+            <h3>{instagram || facebook || youtube ? "Follow Us" : "Talk to Us"}</h3>
             <span className="footer-heading-line"></span>
 
             <div className="footer-social-icons">
@@ -285,6 +357,30 @@ const Footer = () => {
                 aria-label="Instagram"
               >
                 <InstagramIcon />
+              </a>
+              )}
+
+              {facebook && (
+              <a
+                href={facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="social-facebook"
+                aria-label="Facebook"
+              >
+                <FacebookIcon />
+              </a>
+              )}
+
+              {youtube && (
+              <a
+                href={youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="social-youtube"
+                aria-label="YouTube"
+              >
+                <YouTubeIcon />
               </a>
               )}
 
@@ -323,6 +419,11 @@ const Footer = () => {
 
         <div className="footer-copyright">
           © {new Date().getFullYear()} Mumma's Toddler. All Rights Reserved.
+          {(legal.legalName || legal.address || legal.gstin) && (
+            <div className="footer-legal">
+              {[legal.legalName, legal.address, legal.gstin && `GSTIN: ${legal.gstin}`].filter(Boolean).join(" · ")}
+            </div>
+          )}
         </div>
 
         <div className="footer-payment">

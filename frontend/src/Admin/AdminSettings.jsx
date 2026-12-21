@@ -21,6 +21,16 @@ const SECTIONS = [
     ],
   },
   {
+    title: "Business details",
+    note: "Indian e-commerce rules ask online sellers to show these. They appear in the footer, the Contact page and the policies — and they make shoppers (and Razorpay) trust the store.",
+    fields: [
+      { key: "legalName", label: "Legal business name", type: "text", placeholder: "e.g. Priya Sharma (Proprietor), Mumma's Toddler", wide: true },
+      { key: "address", label: "Registered business address", type: "textarea", placeholder: "Shop/flat, street, city, state, PIN", wide: true },
+      { key: "grievanceOfficer", label: "Grievance officer (name, and phone or email)", type: "text", placeholder: "Priya Sharma, support@mummastoddler.in", wide: true },
+      { key: "gstin", label: "GSTIN (if registered)", type: "text", placeholder: "27ABCDE1234F1Z5" },
+    ],
+  },
+  {
     title: "Website text",
     note: "The strip at the very top of every page and the big banner on the home page.",
     fields: [

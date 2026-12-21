@@ -13,25 +13,28 @@ import {
 } from "lucide-react";
 
 import "../Style/About.css";
+import { useCatalogue } from "../useCatalogue";
 
-const stats = [
-  { value: "10,000+", label: "Happy Parents" },
-  { value: "50+", label: "Baby Gadgets" },
-  { value: "4.8★", label: "Average Rating" },
-  { value: "500+", label: "Cities Delivered" },
+// Only facts the shop can stand behind: shoppers (and consumer law) take
+// numbers on this page at their word.
+const buildStats = (productCount) => [
+  ...(productCount ? [{ value: `${productCount}`, label: "Hand-picked Gadgets" }] : []),
+  { value: "COD", label: "Cash on Delivery" },
+  { value: "7-Day", label: "Easy Returns" },
+  { value: "Pan India", label: "Delivery" },
 ];
 
 const values = [
   {
     icon: ShieldCheck,
     title: "Safety First",
-    text: "Every gadget is BPA-free and made with baby-safe materials. If we wouldn't use it for our own child, we don't sell it.",
+    text: "We choose gadgets made with baby-safe materials and show clear age guidance on every product. If we wouldn't use it for our own child, we don't sell it.",
     color: "pink",
   },
   {
     icon: HeartHandshake,
-    title: "Parent Approved",
-    text: "We test each product with real families before it reaches our shop, so you only get what actually helps.",
+    title: "Parent Focused",
+    text: "We pick products that solve real everyday problems for parents, and explain them in plain language.",
     color: "lavender",
   },
   {
@@ -72,6 +75,8 @@ const steps = [
 ];
 
 const About = () => {
+  const { products } = useCatalogue();
+  const stats = buildStats(products.length);
   return (
     <main className="about-page">
       {/* BANNER */}
@@ -136,9 +141,9 @@ const About = () => {
 
           <p>
             So we started Mumma's Toddler, a one-stop shop where every product is
-            hand-picked, tested and explained in plain language. From baby
-            monitors to bottle warmers, we choose only what makes life easier
-            for you and safer for your little one.
+            hand-picked, checked and explained in plain language. From bath time
+            to play time, we choose only what makes life easier for you and
+            more fun for your little one.
           </p>
 
           <div className="about-mission">
@@ -205,7 +210,7 @@ const About = () => {
       <section className="about-cta">
         <div>
           <h2>Ready to make parenting easier?</h2>
-          <p>Discover gadgets loved by thousands of parents across India.</p>
+          <p>Cash on Delivery, 7-day easy returns and delivery across India.</p>
         </div>
 
         <Link to="/shop" className="about-button">

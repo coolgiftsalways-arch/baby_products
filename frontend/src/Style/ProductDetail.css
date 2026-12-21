@@ -682,3 +682,80 @@
           padding: 20px;
      }
 }
+/* ==========================================
+   PAYMENT & DELIVERY INFO, LOW STOCK, SAFETY
+========================================== */
+
+.pd-payinfo {
+     margin: 18px 0 0;
+     padding: 14px 16px;
+     list-style: none;
+     display: grid;
+     gap: 10px;
+     border: 1px dashed #f3c94d;
+     border-radius: 16px;
+     background: #fffaf0;
+}
+
+.pd-payinfo li {
+     display: flex;
+     align-items: flex-start;
+     gap: 10px;
+     font-size: 14px;
+     line-height: 1.45;
+     color: var(--text);
+}
+
+.pd-payinfo svg {
+     flex-shrink: 0;
+     margin-top: 1px;
+     color: #c58b00;
+}
+
+.pd-low-stock {
+     display: inline-flex;
+     align-items: center;
+     gap: 7px;
+     margin: 14px 0 0;
+     padding: 7px 14px;
+     border-radius: 999px;
+     background: #ffe8ec;
+     color: #c0392b;
+     font-size: 14px;
+     font-weight: 800;
+}
+
+.pd-safety {
+     display: flex;
+     align-items: flex-start;
+     gap: 10px;
+     margin: 22px 0 0;
+     padding: 14px 16px;
+     border-radius: 14px;
+     background: #fff4e5;
+     font-size: 14px;
+     line-height: 1.55;
+     color: var(--text);
+}
+
+.pd-safety svg {
+     flex-shrink: 0;
+     margin-top: 2px;
+     color: #d35400;
+}
+
+.pd-rating a {
+     color: var(--muted);
+     text-decoration: underline;
+}
+
+.pd-retry {
+     margin-top: 12px;
+     padding: 12px 26px;
+     border: 0;
+     border-radius: 999px;
+     background: var(--accent);
+     font: inherit;
+     font-weight: 800;
+     cursor: pointer;
+}

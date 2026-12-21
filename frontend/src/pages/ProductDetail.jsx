@@ -16,6 +16,9 @@ import {
   Ruler,
   Play,
   Gift,
+  Wallet,
+  Clock,
+  AlertTriangle,
 } from "lucide-react";
 
 import { useGSAP } from "@gsap/react";
@@ -29,6 +32,52 @@ import { addToCart } from "../utils/cart";
 import { api } from "../shopApi";
 import { legacySlug, useCatalogue } from "../useCatalogue";
 import { ProductMedia } from "../components/ProductCard";
+import ProductReviews from "../components/ProductReviews";
+import { useStoreConfig } from "../storeConfig";
+
+const dayText = (delivery) => {
+  if (!delivery?.maxDays) return "";
+  return delivery.minDays && delivery.minDays !== delivery.maxDays
+    ? `${delivery.minDays}–${delivery.maxDays} days`
+    : `${delivery.maxDays} days`;
+};
+
+// What shoppers ask before ordering: how to pay, what it costs, how fast.
+function PaymentInfo({ price }) {
+  const config = useStoreConfig();
+  if (!config) return null;
+  const { upi = {}, cod = {} } = config.payment || {};
+  const upiPrice = upi.enabled && upi.discountPercent > 0 ? Math.round(price * (1 - upi.discountPercent / 100)) : 0;
+  return (
+    <ul className="pd-payinfo">
+      {upiPrice > 0 && (
+        <li>
+          <Wallet size={18} />
+          <span>
+            Pay by UPI for <b>{formatPrice(upiPrice)}</b> — extra {upi.discountPercent}% off
+            {dayText(upi.delivery) && <>, delivered in {dayText(upi.delivery)}</>}
+          </span>
+        </li>
+      )}
+      {cod.enabled && (
+        <li>
+          <Truck size={18} />
+          <span>
+            Cash on Delivery available
+            {cod.advance > 0 && <> ({formatPrice(cod.advance)} paid online to confirm)</>}
+            {dayText(cod.delivery) && <>, delivered in {dayText(cod.delivery)}</>}
+          </span>
+        </li>
+      )}
+      {config.shipping && !config.shipping.fee && (
+        <li>
+          <BadgeCheck size={18} />
+          <span>Free delivery across India</span>
+        </li>
+      )}
+    </ul>
+  );
+}
 
 // Shown while a product has no photos or videos yet.
 const emojiViews = [
@@ -274,7 +323,7 @@ const ProductDetailContent = ({ product, products }) => {
                 ))}
               </span>
               <strong>{product.rating}</strong>
-              {product.reviews && <span>({product.reviews} reviews)</span>}
+              {product.reviews > 0 && <a href="#reviews">({product.reviews} review{product.reviews > 1 ? "s" : ""})</a>}
             </div>
           )}
 
@@ -382,6 +431,14 @@ const ProductDetailContent = ({ product, products }) => {
             <NotifyMe product={product} />
           )}
 
+          {product.inStock && product.stock > 0 && product.stock <= 5 && (
+            <p className="pd-low-stock">
+              <Clock size={16} /> Hurry — only {product.stock} left in stock
+            </p>
+          )}
+
+          <PaymentInfo price={product.price} />
+
           {/* TRUST */}
           <div className="pd-trust">
             <div>
@@ -459,10 +516,19 @@ const ProductDetailContent = ({ product, products }) => {
                   ))}
                 </ul>
               )}
+              <p className="pd-safety">
+                <AlertTriangle size={17} />
+                <span>
+                  <b>Safety first:</b> always use under adult supervision and follow the age guidance and instructions in
+                  the box. Keep small parts, batteries and packaging away from children under 3.
+                </span>
+              </p>
             </>
           )}
         </div>
       </section>
+
+      <ProductReviews product={product} />
 
       {/* RELATED */}
       {related.length > 0 && (
@@ -504,7 +570,7 @@ const ProductDetailContent = ({ product, products }) => {
 */
 const ProductDetail = () => {
   const { id } = useParams();
-  const { products, loading } = useCatalogue();
+  const { products, loading, live } = useCatalogue();
 
   // Old number links (/product/3) move to the product's name address.
   const oldSlug = /^\d+$/.test(id) ? legacySlug(id) : null;
@@ -522,6 +588,14 @@ const ProductDetail = () => {
         <div className="pd-not-found">
           {loading ? (
             <p>Loading…</p>
+          ) : !live ? (
+            <>
+              <h1>We couldn't load this product</h1>
+              <p>Please check your internet connection and try again.</p>
+              <button type="button" className="pd-retry" onClick={() => window.location.reload()}>
+                Try again
+              </button>
+            </>
           ) : (
             <>
               <h1>Product not found</h1>

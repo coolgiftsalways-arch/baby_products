@@ -92,12 +92,25 @@ function updateSavedCart(products) {
   saveCart(merged);
 }
 
+// A busy moment (or a flaky mobile connection) shouldn't send shoppers to
+// "Product not found": try a few times before giving up.
+async function withRetries(load, waits = [800, 2000, 4000]) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await load();
+    } catch (error) {
+      if (attempt >= waits.length) throw error;
+      await new Promise((resolve) => setTimeout(resolve, waits[attempt]));
+    }
+  }
+}
+
 let request = null; // one request shared by every page
 let cache = null;
 
 function load() {
   if (!request) {
-    request = api("/products")
+    request = withRetries(() => api("/products"))
       .then(({ products }) => {
         cache = { products: products.map((p) => normalise(p)), live: true };
         try {

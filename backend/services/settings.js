@@ -15,6 +15,10 @@ env.site = {
   instagram: "",
   facebook: "",
   youtube: "",
+  legalName: "",
+  address: "",
+  grievanceOfficer: "",
+  gstin: "",
   heroBadge: "Smart • Safe • Approved",
   heroTitle: "Smart Baby Gadgets\nfor Happier & Safer\nParenting",
   heroText: "Discover innovative, safe and easy-to-use baby gadgets that make parenting simpler.",
@@ -31,6 +35,12 @@ export const SETTINGS = [
   { key: "instagram", path: "site.instagram", type: "url" },
   { key: "facebook", path: "site.facebook", type: "url" },
   { key: "youtube", path: "site.youtube", type: "url" },
+
+  // Business details the Indian e-commerce rules ask sellers to show
+  { key: "legalName", path: "site.legalName", type: "text", max: 120 },
+  { key: "address", path: "site.address", type: "text", max: 300 },
+  { key: "grievanceOfficer", path: "site.grievanceOfficer", type: "text", max: 160 },
+  { key: "gstin", path: "site.gstin", type: "code" },
 
   // Website text
   { key: "announcement", path: "site.announcement", type: "text", max: 160 },
@@ -77,7 +87,8 @@ export const SETTINGS = [
 const LABELS = {
   storeName: "Store name", supportEmail: "Support email", supportPhone: "Support phone",
   supportWhatsapp: "WhatsApp number", instagram: "Instagram link", facebook: "Facebook link",
-  youtube: "YouTube link", heroButton: "Button text", upiDiscountPercent: "Online payment discount",
+  youtube: "YouTube link", legalName: "Legal business name", address: "Business address",
+  grievanceOfficer: "Grievance officer", gstin: "GSTIN", heroButton: "Button text", upiDiscountPercent: "Online payment discount",
   codDiscountPercent: "COD discount", codAdvance: "COD advance", paymentWindowMinutes: "Payment time",
   shippingFee: "Shipping fee", freeShippingAbove: "Free shipping above", upiDeliveryMinDays: "Online delivery from",
   upiDeliveryMaxDays: "Online delivery up to", codDeliveryMinDays: "COD delivery from",

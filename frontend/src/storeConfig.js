@@ -7,8 +7,13 @@ let request = null;
 
 export function loadStoreConfig() {
   if (!request) {
-    request = fetch(`${API}/store/config`)
-      .then((response) => (response.ok ? response.json() : Promise.reject(new Error("config"))))
+    const get = () =>
+      fetch(`${API}/store/config`).then((response) =>
+        response.ok ? response.json() : Promise.reject(new Error("config")),
+      );
+    // One retry after a short wait (busy moments, flaky mobile data).
+    request = get()
+      .catch(() => new Promise((resolve) => setTimeout(resolve, 1500)).then(get))
       .catch(() => {
         request = null; // try again next time
         return null;

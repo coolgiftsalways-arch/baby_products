@@ -3,6 +3,18 @@
 // description and preview image before sending index.html.
 import Product from "../models/Product.js";
 import { ratingSummaries } from "../controllers/reviewController.js";
+import { env } from "../config/env.js";
+import { publicStoreConfig } from "../config/store.js";
+
+// The FAQ text lives with the storefront's policies; read it for Google's FAQ
+// results. If the file can't be loaded the page simply goes without them.
+let policiesModule = null;
+const loadPolicies = async () => {
+  if (policiesModule === null) {
+    policiesModule = await import("../../frontend/src/data/policies.js").catch(() => false);
+  }
+  return policiesModule || null;
+};
 
 const SITE_NAME = "Mumma's Toddler";
 const DEFAULT_TITLE = `${SITE_NAME} – Baby Gadgets & Smart Essentials Online in India`;
@@ -15,7 +27,11 @@ const PAGES = {
     title: `Shop All Baby Products | ${SITE_NAME}`,
     description: "Browse every baby product we sell — feeding, bath time, sleep, travel, toys and more. Cash on Delivery available across India.",
   },
-  "/about": { title: `About Us | ${SITE_NAME}` },
+  "/about": {
+    title: `About Us | ${SITE_NAME}`,
+    description:
+      "Mumma's Toddler hand-picks smart, easy-to-use baby gadgets for Indian parents — with Cash on Delivery, 7-day returns and delivery across India.",
+  },
   "/contact": {
     title: `Customer Care | ${SITE_NAME}`,
     description: "Questions about an order or a product? Reach us on WhatsApp, phone or email.",
@@ -59,6 +75,97 @@ export const siteOrigin = (req) => `${req.protocol}://${req.host}`;
 
 const absolute = (origin, url) => (!url ? "" : /^https?:\/\//i.test(url) ? url : `${origin}${url.startsWith("/") ? "" : "/"}${url}`);
 
+const plain = (value, max = 600) => String(value || "").replace(/\s+/g, " ").trim().slice(0, max);
+
+// What people (and crawlers) without JavaScript see: a plain, readable version
+// of the page. The React app replaces it as soon as it starts.
+function productFallback(product, origin, description) {
+  const image = product.images?.[0] ? absolute(origin, product.images[0]) : "";
+  const features = (product.features || []).slice(0, 10).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+  return [
+    `<h1>${escapeHtml(product.name)}</h1>`,
+    image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(product.name)}" width="400" />` : "",
+    `<p><strong>₹${product.price.toLocaleString("en-IN")}</strong>${
+      product.compareAtPrice > product.price ? ` <del>₹${product.compareAtPrice.toLocaleString("en-IN")}</del>` : ""
+    }</p>`,
+    `<p>${escapeHtml(plain(product.description || description, 1500))}</p>`,
+    features ? `<ul>${features}</ul>` : "",
+    `<p><a href="/shop">See all baby products</a></p>`,
+  ].join("");
+}
+
+async function catalogueFallback(heading) {
+  const products = await Product.find({ status: "active" }).select("name slug price").sort({ createdAt: -1 }).limit(60).lean();
+  const items = products
+    .map((p) => `<li><a href="/product/${encodeURIComponent(p.slug)}">${escapeHtml(p.name)}</a> – ₹${Number(p.price).toLocaleString("en-IN")}</li>`)
+    .join("");
+  return `<h1>${escapeHtml(heading)}</h1><ul>${items}</ul>`;
+}
+
+function organizationSchema(origin) {
+  const config = publicStoreConfig();
+  const support = config.support || {};
+  const sameAs = [support.instagram, support.facebook, support.youtube].filter(Boolean);
+  const phone = support.phone || (support.whatsapp ? `+${support.whatsapp}` : "");
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: SITE_NAME,
+      ...(config.business?.legalName && { legalName: config.business.legalName }),
+      url: `${origin}/`,
+      logo: `${origin}/favicon.png`,
+      ...(sameAs.length && { sameAs }),
+      ...((phone || support.email) && {
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "customer service",
+          areaServed: "IN",
+          availableLanguage: ["English", "Hindi"],
+          ...(phone && { telephone: phone }),
+          ...(support.email && { email: support.email }),
+        },
+      }),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: `${origin}/`,
+    },
+  ];
+}
+
+async function faqSchema() {
+  const policies = await loadPolicies();
+  const faq = policies?.POLICIES?.faq;
+  if (!faq || !policies.policyContext) return null;
+  const config = publicStoreConfig();
+  const ctx = policies.policyContext(config, {
+    brand: SITE_NAME,
+    legalName: config.business?.legalName || "",
+    address: config.business?.address || "",
+    grievanceOfficer: config.business?.grievanceOfficer || "",
+  });
+  const entries = faq.sections(ctx).filter((section) => section?.heading && section.paragraphs?.length);
+  if (!entries.length) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: entries.map((section) => ({
+      "@type": "Question",
+      name: section.heading,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: section.paragraphs
+          .flat()
+          .filter((item) => typeof item === "string")
+          .join(" "),
+      },
+    })),
+  };
+}
+
 async function productMeta(slug, origin) {
   const product = await Product.findBySlug(slug, { status: "active" });
   if (!product) return null;
@@ -78,16 +185,44 @@ async function productMeta(slug, origin) {
     url,
     ...(product.images?.length && { image: product.images.map((src) => absolute(origin, src)) }),
     brand: { "@type": "Brand", name: "Mumma's Toddler" },
+    ...(product.category && product.category !== "Other" && { category: product.category }),
     offers: {
       "@type": "Offer",
       priceCurrency: "INR",
       price: product.price,
       availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/NewCondition",
+      seller: { "@type": "Organization", name: SITE_NAME },
       url,
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingRate: { "@type": "MonetaryAmount", value: env.store.shippingFee || 0, currency: "INR" },
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
+      },
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "IN",
+        returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+        merchantReturnDays: 7,
+        returnMethod: "https://schema.org/ReturnByMail",
+      },
     },
     ...(rating?.count && {
       aggregateRating: { "@type": "AggregateRating", ratingValue: rating.average, reviewCount: rating.count },
     }),
+  };
+
+  const breadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${origin}/` },
+      { "@type": "ListItem", position: 2, name: "Shop", item: `${origin}/shop` },
+      ...(product.category && product.category !== "Other"
+        ? [{ "@type": "ListItem", position: 3, name: product.category, item: `${origin}/shop?category=${encodeURIComponent(product.category)}` }]
+        : []),
+      { "@type": "ListItem", position: product.category && product.category !== "Other" ? 4 : 3, name: product.name, item: url },
+    ],
   };
 
   return {
@@ -96,7 +231,8 @@ async function productMeta(slug, origin) {
     image,
     url,
     type: "product",
-    schema,
+    schema: [schema, breadcrumb],
+    fallback: productFallback(product, origin, description),
   };
 }
 
@@ -140,6 +276,21 @@ export async function renderIndex(html, req) {
   const notFound = !productSlug && !isKnownPath(path);
   if (notFound) meta = { title: `Page not found | ${SITE_NAME}`, url: `${origin}${path}` };
 
+  // Extra structured data and no-JavaScript content for the main pages.
+  try {
+    if (path === "/") {
+      meta.schema = organizationSchema(origin);
+      meta.fallback = await catalogueFallback("Smart baby gadgets & essentials – shop online in India");
+    } else if (path === "/shop") {
+      meta.fallback = await catalogueFallback("All baby products");
+    } else if (path === "/faq") {
+      const faq = await faqSchema();
+      if (faq) meta.schema = faq;
+    }
+  } catch {
+    // never let extras break the page
+  }
+
   const title = meta.title || DEFAULT_TITLE;
   const description = meta.description || DEFAULT_DESCRIPTION;
   const image = meta.image || `${origin}/og-image.jpg`;
@@ -157,16 +308,28 @@ export async function renderIndex(html, req) {
     `<meta property="og:url" content="${escapeHtml(meta.url)}" />`,
     `<meta property="og:image" content="${escapeHtml(image)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
-    meta.schema ? `<script type="application/ld+json">${safeJson(meta.schema)}</script>` : "",
+    ...[meta.schema]
+      .flat()
+      .filter(Boolean)
+      .map((schema) => `<script type="application/ld+json">${safeJson(schema)}</script>`),
   ]
     .filter(Boolean)
     .join("\n    ");
 
   // index.html carries the default <title> and description; replace them.
-  return html
+  let page = html
     .replace(/<title>[\s\S]*?<\/title>/i, "")
     .replace(/<meta\s+name="description"[^>]*>/i, "")
     .replace(/<\/head>/i, `    ${head}\n  </head>`);
+
+  // Readable page for visitors and crawlers that don't run JavaScript.
+  if (meta.fallback) {
+    page = page.replace(
+      /<noscript>[\s\S]*?<\/noscript>/i,
+      `<noscript><p>Please turn on JavaScript for the full shop.</p>${meta.fallback}</noscript>`,
+    );
+  }
+  return page;
 }
 
 export async function renderSitemap(req) {
@@ -192,6 +355,11 @@ export function renderRobots(req) {
     "Disallow: /cart",
     "Disallow: /order-success",
     "Disallow: /order-failed",
+    // The shop loads its products, pictures and settings from these, so
+    // Google needs them to see product pages the way shoppers do.
+    "Allow: /api/products",
+    "Allow: /api/media/",
+    "Allow: /api/store/config",
     "Disallow: /api/",
     "",
     `Sitemap: ${siteOrigin(req)}/sitemap.xml`,

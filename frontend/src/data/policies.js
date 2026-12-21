@@ -23,19 +23,22 @@ export function policyContext(config, business) {
   const upi = config?.payment?.upi || {};
   const cod = config?.payment?.cod || {};
   const shipping = config?.shipping || {};
+  const legal = config?.business || {};
   const whatsapp = String(support.whatsapp || business.whatsapp || "").replace(/\D/g, "");
 
   return {
     brand: business.brand,
-    legalName: business.legalName || business.brand,
-    address: business.address,
-    grievanceOfficer: business.grievanceOfficer,
+    legalName: legal.legalName || business.legalName || business.brand,
+    address: legal.address || business.address,
+    grievanceOfficer: legal.grievanceOfficer || business.grievanceOfficer,
+    gstin: legal.gstin || "",
     email: support.email || business.email,
     phone: support.phone || business.phone,
     whatsapp,
     upiEnabled: upi.enabled !== false,
     upiDiscount: upi.discountPercent || 0,
     codEnabled: cod.enabled !== false,
+    codAdvance: cod.advance || 0,
     upiDays: dayRange(upi.delivery, "3–5 working days"),
     codDays: dayRange(cod.delivery, "7–10 working days"),
     shippingFee: shipping.fee || 0,
@@ -341,7 +344,11 @@ export const POLICIES = {
       },
       ctx.codEnabled && {
         heading: "Is Cash on Delivery available?",
-        paragraphs: ["Yes, on most pin codes across India. You'll see it as a payment option at checkout."],
+        paragraphs: [
+          ctx.codAdvance > 0
+            ? `Yes, on most pin codes across India. To confirm a Cash on Delivery order you pay a small advance of ${rupees(ctx.codAdvance)} online; it is taken off your total, and you pay the rest in cash when the parcel arrives.`
+            : "Yes, on most pin codes across India. You'll see it as a payment option at checkout.",
+        ],
       },
       ctx.upiEnabled &&
         ctx.upiDiscount > 0 && {

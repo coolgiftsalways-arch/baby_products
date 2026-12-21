@@ -452,3 +452,115 @@
      }
 }
 
+
+.social-facebook {
+     background: #1877f2;
+}
+
+.social-youtube {
+     background: #ff0000;
+}
+
+/* BUSINESS DETAILS (legal name, address, GSTIN) */
+
+.footer-legal {
+     margin-top: 4px;
+     font-size: 12px;
+     font-weight: 600;
+     color: #5d5866;
+}
+
+/* NEWSLETTER */
+
+.footer-newsletter {
+     width: min(1500px, 94%);
+     margin: 0 auto;
+     padding: 28px 32px;
+     border-radius: 24px;
+     background: #fff1bd;
+     display: flex;
+     flex-wrap: wrap;
+     align-items: center;
+     justify-content: space-between;
+     gap: 18px 32px;
+     margin-top: 48px;
+}
+
+.footer-newsletter-text {
+     display: flex;
+     flex-direction: column;
+     gap: 4px;
+}
+
+.footer-newsletter-text strong {
+     font-family: var(--heading);
+     font-size: 20px;
+     font-weight: 900;
+}
+
+.footer-newsletter-text span {
+     font-size: 14px;
+     color: #5d5866;
+}
+
+.footer-newsletter-row {
+     display: flex;
+     gap: 10px;
+     flex: 1 1 320px;
+     max-width: 480px;
+}
+
+.footer-newsletter-row input {
+     flex: 1;
+     min-width: 0;
+     padding: 14px 18px;
+     border: 1.5px solid #f1e8df;
+     border-radius: 999px;
+     background: #ffffff;
+     font: inherit;
+     font-size: 15px;
+}
+
+.footer-newsletter-row input:focus {
+     outline: 2px solid #171332;
+     outline-offset: 1px;
+}
+
+.footer-newsletter-row button {
+     padding: 14px 26px;
+     border: 0;
+     border-radius: 999px;
+     background: #171332;
+     color: #ffffff;
+     font: inherit;
+     font-weight: 800;
+     cursor: pointer;
+}
+
+.footer-newsletter-row button:disabled {
+     opacity: 0.6;
+     cursor: default;
+}
+
+.footer-newsletter-message {
+     width: 100%;
+     margin: 0;
+     font-size: 14px;
+     font-weight: 700;
+     color: #1e8449;
+}
+
+.footer-newsletter-message.error {
+     color: #c0392b;
+}
+
+@media (max-width: 600px) {
+     .footer-newsletter {
+          padding: 22px 20px;
+          margin-top: 32px;
+     }
+
+     .footer-newsletter-text strong {
+          font-size: 18px;
+     }
+}

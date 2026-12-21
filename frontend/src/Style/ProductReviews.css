@@ -1,0 +1,237 @@
+/* ==========================================
+   PRODUCT REVIEWS
+========================================== */
+
+.pr-section {
+     margin-top: 60px;
+     padding: 28px;
+     background: var(--white);
+     border: 1px solid var(--border);
+     border-radius: 22px;
+}
+
+.pr-header {
+     display: flex;
+     flex-wrap: wrap;
+     align-items: flex-start;
+     justify-content: space-between;
+     gap: 16px;
+}
+
+.pr-header h2 {
+     font-family: var(--heading);
+     font-size: 27px;
+     font-weight: 900;
+}
+
+.pr-summary {
+     display: flex;
+     align-items: center;
+     flex-wrap: wrap;
+     gap: 10px;
+}
+
+.pr-summary strong {
+     font-family: var(--heading);
+     font-size: 34px;
+     font-weight: 900;
+     line-height: 1;
+}
+
+.pr-summary span:last-child {
+     color: var(--muted);
+     font-size: 14px;
+}
+
+.pr-stars {
+     display: inline-flex;
+     gap: 2px;
+}
+
+.pr-empty {
+     margin: 0;
+     color: var(--muted);
+     font-size: 15px;
+}
+
+.pr-write,
+.pr-submit {
+     display: inline-flex;
+     align-items: center;
+     gap: 8px;
+     padding: 13px 22px;
+     border: 0;
+     border-radius: 999px;
+     background: var(--accent);
+     color: var(--dark);
+     font: inherit;
+     font-weight: 800;
+     cursor: pointer;
+}
+
+.pr-write:hover,
+.pr-submit:hover {
+     background: var(--accent-hover);
+}
+
+.pr-submit:disabled {
+     opacity: 0.6;
+     cursor: default;
+}
+
+.pr-thanks {
+     margin: 18px 0 0;
+     padding: 14px 18px;
+     border-radius: 14px;
+     background: #e8f8ef;
+     color: #1e8449;
+     font-weight: 700;
+}
+
+/* FORM */
+
+.pr-form {
+     margin-top: 22px;
+     padding: 22px;
+     border-radius: 18px;
+     background: var(--primary);
+}
+
+.pr-form-rating {
+     display: flex;
+     align-items: center;
+     flex-wrap: wrap;
+     gap: 10px;
+     margin-bottom: 16px;
+     font-weight: 700;
+}
+
+.pr-form-rating button {
+     padding: 2px;
+     border: 0;
+     background: none;
+     cursor: pointer;
+}
+
+.pr-form-grid {
+     display: grid;
+     grid-template-columns: 1fr 1fr;
+     gap: 12px;
+}
+
+.pr-form-grid input,
+.pr-form-grid textarea {
+     width: 100%;
+     padding: 13px 16px;
+     border: 1.5px solid var(--border);
+     border-radius: 14px;
+     background: var(--white);
+     font: inherit;
+     font-size: 15px;
+     resize: vertical;
+}
+
+.pr-wide {
+     grid-column: 1 / -1;
+}
+
+.pr-honeypot {
+     position: absolute !important;
+     left: -9999px;
+     width: 1px;
+     height: 1px;
+     opacity: 0;
+}
+
+.pr-error {
+     margin: 12px 0 0;
+     color: var(--danger);
+     font-weight: 700;
+}
+
+.pr-submit {
+     margin-top: 16px;
+}
+
+/* LIST */
+
+.pr-list {
+     margin: 24px 0 0;
+     padding: 0;
+     list-style: none;
+     display: grid;
+     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+     gap: 16px;
+}
+
+.pr-card {
+     padding: 18px;
+     border: 1px solid var(--border);
+     border-radius: 18px;
+     background: var(--primary);
+}
+
+.pr-card-top {
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     gap: 10px;
+}
+
+.pr-date {
+     color: var(--muted);
+     font-size: 13px;
+}
+
+.pr-text {
+     margin: 10px 0;
+     font-size: 15px;
+     line-height: 1.6;
+     color: var(--text);
+     white-space: pre-line;
+}
+
+.pr-photos {
+     display: flex;
+     flex-wrap: wrap;
+     gap: 8px;
+     margin-bottom: 10px;
+}
+
+.pr-photos img {
+     width: 64px;
+     height: 64px;
+     object-fit: cover;
+     border-radius: 10px;
+}
+
+.pr-author {
+     display: flex;
+     flex-wrap: wrap;
+     align-items: center;
+     font-size: 14px;
+}
+
+.pr-verified {
+     display: inline-flex;
+     align-items: center;
+     gap: 4px;
+     margin-left: 10px;
+     color: var(--success);
+     font-weight: 700;
+     font-size: 13px;
+}
+
+@media (max-width: 600px) {
+     .pr-section {
+          padding: 20px 16px;
+     }
+
+     .pr-form {
+          padding: 16px;
+     }
+
+     .pr-form-grid {
+          grid-template-columns: 1fr;
+     }
+}

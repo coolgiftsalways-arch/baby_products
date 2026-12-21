@@ -249,6 +249,13 @@ export function publicStoreConfig() {
       facebook: env.site?.facebook || "",
       youtube: env.site?.youtube || "",
     },
+    // Legal details from Admin → Settings (shown in the footer and policies)
+    business: {
+      legalName: env.site?.legalName || "",
+      address: env.site?.address || "",
+      grievanceOfficer: env.site?.grievanceOfficer || "",
+      gstin: env.site?.gstin || "",
+    },
     // Website text from Admin → Settings
     site: {
       announcement: env.site?.announcement || "",
