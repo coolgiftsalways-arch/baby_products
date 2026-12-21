@@ -714,3 +714,13 @@
           font-size: 10px;
      }
 }
+
+/* The whole card opens the product page */
+.product-card.card-clickable {
+     cursor: pointer;
+     -webkit-tap-highlight-color: transparent;
+}
+
+.product-card.card-clickable:active {
+     transform: scale(0.99);
+}

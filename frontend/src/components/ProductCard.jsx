@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { Heart, ShoppingCart, Star, Check, BellRing, Play, Pause, Zap } from "lucide-react";
 
@@ -162,13 +162,33 @@ export default function ProductCard({
   showCategory,
 }) {
   const hasVideo = Boolean(product.videos?.[0]);
+  const navigate = useNavigate();
+
+  // A tap anywhere on the card opens the product page. Buttons and links
+  // keep their own job, and a finger that moved (scrolling) doesn't count.
+  const press = useRef(null);
+  const onPointerDown = (event) => {
+    press.current = { x: event.clientX, y: event.clientY };
+  };
+  const openProduct = (event) => {
+    if (event.defaultPrevented || event.target.closest("a, button, input, select, textarea, label")) return;
+    if (window.getSelection?.()?.toString()) return; // selecting text, not tapping
+    const start = press.current;
+    press.current = null;
+    if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) return;
+    navigate(`/product/${product.slug}`);
+  };
   const prices = priceOptions(product, useStoreConfig());
   const { upi, cod } = prices;
 
   const hasMedia = Boolean(product.videos?.[0] || product.images?.[0]);
 
   return (
-    <article className={`product-card ${product.inStock ? "" : "sold-out"}`}>
+    <article
+      className={`product-card card-clickable ${product.inStock ? "" : "sold-out"}`}
+      onPointerDown={onPointerDown}
+      onClick={openProduct}
+    >
       {/* PRODUCT MEDIA */}
 
       <div
