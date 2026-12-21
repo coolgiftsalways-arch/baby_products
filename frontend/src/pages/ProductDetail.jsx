@@ -34,48 +34,81 @@ import { legacySlug, useCatalogue } from "../useCatalogue";
 import { ProductMedia } from "../components/ProductCard";
 import ProductReviews from "../components/ProductReviews";
 import { useStoreConfig } from "../storeConfig";
+import { dayText, priceOptions } from "../utils/pricing";
 
-const dayText = (delivery) => {
-  if (!delivery?.maxDays) return "";
-  return delivery.minDays && delivery.minDays !== delivery.maxDays
-    ? `${delivery.minDays}–${delivery.maxDays} days`
-    : `${delivery.maxDays} days`;
-};
-
-// What shoppers ask before ordering: how to pay, what it costs, how fast.
-function PaymentInfo({ price }) {
+// The price block: best price up front, then each way to pay with its price,
+// saving and delivery time, so shoppers see exactly what they'll pay.
+function PriceBlock({ product }) {
   const config = useStoreConfig();
-  if (!config) return null;
-  const { upi = {}, cod = {} } = config.payment || {};
-  const upiPrice = upi.enabled && upi.discountPercent > 0 ? Math.round(price * (1 - upi.discountPercent / 100)) : 0;
+  const prices = priceOptions(product, config);
+  const { upi, cod } = prices;
+
+  if (!upi && !cod) {
+    return (
+      <>
+        <div className="pd-price">
+          <strong>{formatPrice(product.price)}</strong>
+          {product.oldPrice > 0 && <del>{formatPrice(product.oldPrice)}</del>}
+          {product.discount && <span>{product.discount}</span>}
+        </div>
+        <p className="pd-tax">Inclusive of all taxes</p>
+      </>
+    );
+  }
+
   return (
-    <ul className="pd-payinfo">
-      {upiPrice > 0 && (
-        <li>
-          <Wallet size={18} />
-          <span>
-            Pay by UPI for <b>{formatPrice(upiPrice)}</b> — extra {upi.discountPercent}% off
-            {dayText(upi.delivery) && <>, delivered in {dayText(upi.delivery)}</>}
-          </span>
-        </li>
+    <>
+      <div className="pd-price">
+        <strong>{formatPrice(prices.best)}</strong>
+        {prices.mrp > prices.best && <del>MRP {formatPrice(prices.mrp)}</del>}
+        {prices.bestSave.percent > 0 && <span>{prices.bestSave.percent}% OFF</span>}
+      </div>
+      {prices.bestSave.amount > 0 && (
+        <p className="pd-save-line">
+          You save <b>{formatPrice(prices.bestSave.amount)}</b>
+          {upi && " when you pay by UPI"} · Inclusive of all taxes
+        </p>
       )}
-      {cod.enabled && (
-        <li>
-          <Truck size={18} />
-          <span>
-            Cash on Delivery available
-            {cod.advance > 0 && <> ({formatPrice(cod.advance)} paid online to confirm)</>}
-            {dayText(cod.delivery) && <>, delivered in {dayText(cod.delivery)}</>}
-          </span>
-        </li>
-      )}
-      {config.shipping && !config.shipping.fee && (
-        <li>
-          <BadgeCheck size={18} />
-          <span>Free delivery across India</span>
-        </li>
-      )}
-    </ul>
+
+      <div className="pd-pay-options" role="list" aria-label="Price by payment method">
+        {upi && (
+          <div className="pd-pay-option best" role="listitem">
+            <div className="pd-pay-head">
+              <Wallet size={18} />
+              <strong>Pay by UPI</strong>
+              <span className="pd-pay-badge">Best price</span>
+            </div>
+            <div className="pd-pay-price">{formatPrice(upi.price)}</div>
+            <div className="pd-pay-note">
+              Extra {upi.extraPercent}% off · You save {formatPrice(upi.save.amount)} ({upi.save.percent}%)
+              {dayText(upi.delivery) && <> · Delivery in {dayText(upi.delivery)}</>}
+            </div>
+          </div>
+        )}
+        {cod && (
+          <div className="pd-pay-option" role="listitem">
+            <div className="pd-pay-head">
+              <Truck size={18} />
+              <strong>Cash on Delivery</strong>
+            </div>
+            <div className="pd-pay-price">{formatPrice(cod.price)}</div>
+            <div className="pd-pay-note">
+              {cod.save.amount > 0 && <>You save {formatPrice(cod.save.amount)} ({cod.save.percent}%) · </>}
+              {cod.advance > 0
+                ? <>Pay {formatPrice(cod.advance)} online now, {formatPrice(Math.max(0, cod.price - cod.advance))} on delivery</>
+                : <>Pay in cash when it arrives</>}
+              {dayText(cod.delivery) && <> · Delivery in {dayText(cod.delivery)}</>}
+            </div>
+          </div>
+        )}
+        {upi && cod && cod.price > upi.price && (
+          <p className="pd-pay-tip">
+            💡 Paying by UPI saves you {formatPrice(cod.price - upi.price)} more than Cash on Delivery.
+          </p>
+        )}
+        {config?.shipping && !config.shipping.fee && <p className="pd-pay-free">🚚 Free delivery across India</p>}
+      </div>
+    </>
   );
 }
 
@@ -327,12 +360,7 @@ const ProductDetailContent = ({ product, products }) => {
             </div>
           )}
 
-          <div className="pd-price">
-            <strong>{formatPrice(product.price)}</strong>
-            {product.oldPrice > 0 && <del>{formatPrice(product.oldPrice)}</del>}
-            {product.discount && <span>{product.discount}</span>}
-          </div>
-          <p className="pd-tax">Inclusive of all taxes</p>
+          <PriceBlock product={product} />
 
           {product.ageGroups.length > 0 && (
             <div className="pd-ages">
@@ -436,8 +464,6 @@ const ProductDetailContent = ({ product, products }) => {
               <Clock size={16} /> Hurry — only {product.stock} left in stock
             </p>
           )}
-
-          <PaymentInfo price={product.price} />
 
           {/* TRUST */}
           <div className="pd-trust">

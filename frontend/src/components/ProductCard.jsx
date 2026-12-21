@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import { Heart, ShoppingCart, Star, Check, BellRing, Play, Pause, Zap } from "lucide-react";
 
 import { formatPrice } from "../data/products";
+import { useStoreConfig } from "../storeConfig";
+import { priceOptions } from "../utils/pricing";
 
 // ======================================
 // PRODUCT MEDIA
@@ -160,6 +162,8 @@ export default function ProductCard({
   showCategory,
 }) {
   const hasVideo = Boolean(product.videos?.[0]);
+  const prices = priceOptions(product, useStoreConfig());
+  const { upi, cod } = prices;
 
   const hasMedia = Boolean(product.videos?.[0] || product.images?.[0]);
 
@@ -192,10 +196,11 @@ export default function ProductCard({
         ) : product.isKit ? (
           <span className="card-media-pill pill-kit">🎁 Kit</span>
         ) : (
-          product.discountPercent > 0 && (
+          prices.bestSave.percent > 0 && (
             <span className="card-media-pill">
               <Zap size={12} fill="currentColor" />
-              {product.discountPercent}% OFF
+              {upi && upi.save.percent > (cod?.save.percent ?? product.discountPercent) ? "UP TO " : ""}
+              {prices.bestSave.percent}% OFF
             </span>
           )
         )}
@@ -242,15 +247,39 @@ export default function ProductCard({
 
         {/* PRICE */}
 
-        <div className="product-price">
-          <strong>{formatPrice(product.price)}</strong>
-          {product.oldPrice > 0 && <del>{formatPrice(product.oldPrice)}</del>}
-        </div>
-
-        {/* DISCOUNT */}
-
-        {product.discount && (
-          <span className="discount-label">{product.discount}</span>
+        {upi ? (
+          // UPI price up front, what they save, and the Cash on Delivery price.
+          <div className="card-prices">
+            <div className="product-price">
+              <strong>{formatPrice(upi.price)}</strong>
+              <span className="card-pay-chip">with UPI</span>
+            </div>
+            {prices.mrp > upi.price && (
+              <div className="card-mrp">
+                MRP <del>{formatPrice(prices.mrp)}</del>
+              </div>
+            )}
+            {upi.save.amount > 0 && (
+              <div className="card-save">
+                You save {formatPrice(upi.save.amount)} ({upi.save.percent}%)
+              </div>
+            )}
+            {cod && (
+              <div className="card-cod">
+                Cash on Delivery: <b>{formatPrice(cod.price)}</b>
+              </div>
+            )}
+          </div>
+        ) : (
+          <>
+            <div className="product-price">
+              <strong>{formatPrice(product.price)}</strong>
+              {product.oldPrice > 0 && <del>{formatPrice(product.oldPrice)}</del>}
+            </div>
+            {product.discount && (
+              <span className="discount-label">{product.discount}</span>
+            )}
+          </>
         )}
 
         {/* ACTION BUTTONS */}
