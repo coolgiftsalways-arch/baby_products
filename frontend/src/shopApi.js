@@ -20,6 +20,28 @@ export async function api(path, { body, method } = {}) {
   return data;
 }
 
+// ---------- PAYMENT CHOICE ----------
+// The way to pay picked on a product page ("upi" or "cod"); checkout starts
+// with it selected. Kept for this browser tab only.
+const PAY_KEY = "mt_payment_choice";
+
+export const getPreferredPayment = () => {
+  try {
+    const value = sessionStorage.getItem(PAY_KEY);
+    return value === "upi" || value === "cod" ? value : "";
+  } catch {
+    return "";
+  }
+};
+
+export const setPreferredPayment = (method) => {
+  try {
+    sessionStorage.setItem(PAY_KEY, method);
+  } catch {
+    // private mode etc. — checkout simply starts with the default
+  }
+};
+
 // ---------- CART (saved in this browser) ----------
 // Each item: { slug, name, icon, color, price, quantity }
 

@@ -22,7 +22,9 @@ import {
   deliveryWindow,
   formatPrice,
   getCart,
+  getPreferredPayment,
   imageUrl,
+  setPreferredPayment,
 } from "../shopApi";
 import { STATES } from "../data/indianStates";
 import SavingsCelebration from "../components/SavingsCelebration";
@@ -58,7 +60,12 @@ const Checkout = () => {
   const [quoteError, setQuoteError] = useState("");
   const [couponInput, setCouponInput] = useState("");
   const [couponCode, setCouponCode] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("upi");
+  // Starts with the way to pay chosen on the product page, if any.
+  const [paymentMethod, setPaymentMethodState] = useState(() => getPreferredPayment() || "upi");
+  const setPaymentMethod = (method) => {
+    setPaymentMethodState(method);
+    setPreferredPayment(method);
+  };
   // Each bump plays the full-screen "you saved" confetti again (0 = not showing).
   const [celebration, setCelebration] = useState(0);
   const [loading, setLoading] = useState(false);

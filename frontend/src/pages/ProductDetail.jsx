@@ -29,7 +29,7 @@ import "../Style/Catalogue.css";
 
 import { ageGroups, formatPrice } from "../data/products";
 import { addToCart } from "../utils/cart";
-import { api } from "../shopApi";
+import { api, getPreferredPayment, setPreferredPayment } from "../shopApi";
 import { legacySlug, useCatalogue } from "../useCatalogue";
 import { ProductMedia } from "../components/ProductCard";
 import ProductReviews from "../components/ProductReviews";
@@ -38,10 +38,13 @@ import { dayText, priceOptions } from "../utils/pricing";
 
 // The price block: best price up front, then each way to pay with its price,
 // saving and delivery time, so shoppers see exactly what they'll pay.
-function PriceBlock({ product }) {
+function PriceBlock({ product, method, onSelect }) {
   const config = useStoreConfig();
   const prices = priceOptions(product, config);
   const { upi, cod } = prices;
+  // The option shown as chosen: the shopper's pick if it's offered, else UPI, else COD.
+  const chosen = method === "cod" && cod ? "cod" : upi ? "upi" : "cod";
+  const choosable = Boolean(upi && cod);
 
   if (!upi && !cod) {
     return (
@@ -70,10 +73,18 @@ function PriceBlock({ product }) {
         </p>
       )}
 
-      <div className="pd-pay-options" role="list" aria-label="Price by payment method">
+      <div className="pd-pay-options" role="radiogroup" aria-label="Choose how to pay">
         {upi && (
-          <div className="pd-pay-option best" role="listitem">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={chosen === "upi"}
+            className={`pd-pay-option best ${chosen === "upi" ? "selected" : ""}`}
+            onClick={() => onSelect("upi")}
+            disabled={!choosable}
+          >
             <div className="pd-pay-head">
+              <span className="pd-pay-radio" aria-hidden="true" />
               <Wallet size={18} />
               <strong>Pay by UPI</strong>
               <span className="pd-pay-badge">Best price</span>
@@ -83,11 +94,19 @@ function PriceBlock({ product }) {
               Extra {upi.extraPercent}% off · You save {formatPrice(upi.save.amount)} ({upi.save.percent}%)
               {dayText(upi.delivery) && <> · Delivery in {dayText(upi.delivery)}</>}
             </div>
-          </div>
+          </button>
         )}
         {cod && (
-          <div className="pd-pay-option" role="listitem">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={chosen === "cod"}
+            className={`pd-pay-option ${chosen === "cod" ? "selected" : ""}`}
+            onClick={() => onSelect("cod")}
+            disabled={!choosable}
+          >
             <div className="pd-pay-head">
+              <span className="pd-pay-radio" aria-hidden="true" />
               <Truck size={18} />
               <strong>Cash on Delivery</strong>
             </div>
@@ -99,11 +118,20 @@ function PriceBlock({ product }) {
                 : <>Pay in cash when it arrives</>}
               {dayText(cod.delivery) && <> · Delivery in {dayText(cod.delivery)}</>}
             </div>
-          </div>
+          </button>
         )}
         {upi && cod && cod.price > upi.price && (
           <p className="pd-pay-tip">
-            💡 Paying by UPI saves you {formatPrice(cod.price - upi.price)} more than Cash on Delivery.
+            {chosen === "cod" ? (
+              <>
+                💡 Switch to UPI and save {formatPrice(cod.price - upi.price)} more.{" "}
+                <button type="button" className="pd-pay-switch" onClick={() => onSelect("upi")}>
+                  Pay by UPI instead
+                </button>
+              </>
+            ) : (
+              <>💡 Paying by UPI saves you {formatPrice(cod.price - upi.price)} more than Cash on Delivery.</>
+            )}
           </p>
         )}
         {config?.shipping && !config.shipping.fee && <p className="pd-pay-free">🚚 Free delivery across India</p>}
@@ -188,6 +216,12 @@ const ProductDetailContent = ({ product, products }) => {
   const [added, setAdded] = useState(false);
   const [wishlisted, setWishlisted] = useState(false);
   const [activeTab, setActiveTab] = useState("description");
+  // How the shopper wants to pay; checkout opens with it selected.
+  const [payMethod, setPayMethod] = useState(() => getPreferredPayment() || "upi");
+  const choosePayMethod = (method) => {
+    setPayMethod(method);
+    setPreferredPayment(method);
+  };
 
   // Meta Pixel: ViewContent once per product page.
   useEffect(() => {
@@ -250,6 +284,7 @@ const ProductDetailContent = ({ product, products }) => {
   };
 
   const buyNow = () => {
+    setPreferredPayment(payMethod);
     addToCart(product, quantity);
     navigate("/cart");
   };
@@ -360,7 +395,7 @@ const ProductDetailContent = ({ product, products }) => {
             </div>
           )}
 
-          <PriceBlock product={product} />
+          <PriceBlock product={product} method={payMethod} onSelect={choosePayMethod} />
 
           {product.ageGroups.length > 0 && (
             <div className="pd-ages">

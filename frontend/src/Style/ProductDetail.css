@@ -704,15 +704,65 @@
 }
 
 .pd-pay-option {
+     width: 100%;
      padding: 14px;
      border: 1.5px solid var(--border);
      border-radius: 16px;
      background: var(--white);
+     color: var(--dark);
+     font: inherit;
+     text-align: left;
+     cursor: pointer;
+     transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
 }
 
-.pd-pay-option.best {
-     border-color: #2ecc71;
+.pd-pay-option:hover:not(:disabled) {
+     border-color: #b9e6cb;
+}
+
+.pd-pay-option:disabled {
+     cursor: default;
+}
+
+.pd-pay-option.selected {
+     border: 2px solid #2ecc71;
      background: #f2fbf6;
+     box-shadow: 0 6px 18px rgba(46, 204, 113, 0.15);
+}
+
+.pd-pay-option:focus-visible {
+     outline: 2px solid var(--dark);
+     outline-offset: 2px;
+}
+
+/* Radio dot */
+.pd-pay-radio {
+     width: 18px;
+     height: 18px;
+     flex-shrink: 0;
+     border: 2px solid #c9c3cd;
+     border-radius: 50%;
+     background: var(--white);
+}
+
+.pd-pay-option.selected .pd-pay-radio {
+     border-color: #1e8449;
+     background: radial-gradient(circle, #1e8449 0 45%, #ffffff 50%);
+}
+
+.pd-pay-option:disabled .pd-pay-radio {
+     display: none;
+}
+
+.pd-pay-switch {
+     padding: 0;
+     border: 0;
+     background: none;
+     color: #1e8449;
+     font: inherit;
+     font-weight: 900;
+     text-decoration: underline;
+     cursor: pointer;
 }
 
 .pd-pay-head {
@@ -727,7 +777,7 @@
      color: #c58b00;
 }
 
-.pd-pay-option.best .pd-pay-head svg {
+.pd-pay-option.selected .pd-pay-head svg {
      color: #1e8449;
 }
 
