@@ -76,6 +76,39 @@ export function createPaymentLink({
   return request("/payment_links", { method: "POST", body: payload });
 }
 
+// ---------- Standard Checkout (the payment window on our own site) ----------
+// Used for phones: the Razorpay window opens right on the checkout page with
+// the customer's number, email and name filled in, so they only pick a UPI app
+// and pay. The payment link above stays as the fallback (QR code, "Pay" link).
+// Docs: https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/
+
+// amount is in rupees; Razorpay wants paise.
+export function createOrder({ amount, receipt, notes }) {
+  return request("/orders", {
+    method: "POST",
+    body: {
+      amount: Math.round(amount * 100),
+      currency: "INR",
+      receipt: String(receipt).slice(0, 40),
+      notes,
+    },
+  });
+}
+
+export const fetchOrderPayments = (orderId) =>
+  request(`/orders/${encodeURIComponent(orderId)}/payments`);
+
+export const fetchPayment = (paymentId) =>
+  request(`/payments/${encodeURIComponent(paymentId)}`);
+
+// Accounts set to manual capture leave payments "authorized": capture them so
+// the money is actually taken (and isn't auto-refunded by Razorpay).
+export const capturePayment = (paymentId, amountPaise) =>
+  request(`/payments/${encodeURIComponent(paymentId)}/capture`, {
+    method: "POST",
+    body: { amount: amountPaise, currency: "INR" },
+  });
+
 export const fetchPaymentLink = (linkId) =>
   request(`/payment_links/${encodeURIComponent(linkId)}`);
 
@@ -99,6 +132,12 @@ export function verifyCallbackSignature({ linkId, referenceId, status, paymentId
     `${linkId}|${referenceId}|${status}|${paymentId}`,
   );
   return safeEqual(expected, signature);
+}
+
+// Proves the payment window's "paid" result really came from Razorpay.
+export function verifyCheckoutSignature({ orderId, paymentId, signature }) {
+  if (!isConfigured() || !signature) return false;
+  return safeEqual(hmac(env.razorpay.keySecret, `${orderId}|${paymentId}`), signature);
 }
 
 // Proves a webhook body really came from Razorpay. rawBody must be the exact

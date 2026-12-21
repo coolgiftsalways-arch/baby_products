@@ -46,6 +46,8 @@ export function createApp() {
             "'self'",
             "https://connect.facebook.net",
             "https://www.googletagmanager.com",
+            // Razorpay payment window
+            "https://checkout.razorpay.com",
           ],
           "style-src": [
             "'self'",
@@ -63,13 +65,16 @@ export function createApp() {
             "https://www.google-analytics.com",
             "https://*.google-analytics.com",
             "https://*.analytics.google.com",
+            "https://api.razorpay.com",
+            "https://lumberjack.razorpay.com",
+            "https://*.razorpay.com",
           ],
           // Product videos can be on this server, Cloudinary or any https:// address.
           "media-src": ["'self'", "blob:", "https:"],
           "object-src": ["'none'"],
           "frame-ancestors": ["'self'"],
-          "frame-src": ["'self'", "https://www.facebook.com"],
-          "form-action": ["'self'", "https://www.facebook.com"],
+          "frame-src": ["'self'", "https://www.facebook.com", "https://api.razorpay.com", "https://checkout.razorpay.com"],
+          "form-action": ["'self'", "https://www.facebook.com", "https://api.razorpay.com"],
           "upgrade-insecure-requests": null,
         },
       },

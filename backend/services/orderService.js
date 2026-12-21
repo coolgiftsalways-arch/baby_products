@@ -263,20 +263,74 @@ export async function expireOrder(orderId, { cancelLink = true, message } = {}) 
   return before;
 }
 
+// A payment made in the Razorpay payment window (Standard Checkout).
+// Captures it if the account leaves payments "authorized", records it, and
+// closes the order's payment link so the customer can't pay twice.
+// `payment` is Razorpay's payment entity. Returns the up-to-date order.
+export async function confirmGatewayPayment(order, payment) {
+  if (!payment?.id || payment.order_id !== order.payment.gatewayOrderId) return order;
+
+  let status = payment.status;
+  if (status === "authorized") {
+    try {
+      const captured = await razorpay.capturePayment(payment.id, payment.amount);
+      status = captured.status;
+    } catch (error) {
+      // Already captured by Razorpay's own auto-capture in the meantime.
+      const fresh = await razorpay.fetchPayment(payment.id).catch(() => null);
+      status = fresh?.status || status;
+      if (status !== "captured") console.warn(`Capture failed for ${payment.id}:`, error.message);
+    }
+  }
+  if (status !== "captured") return order;
+
+  const updated = await markPaid(order._id, payment.id);
+
+  if (updated) {
+    if (order.payment.linkId) {
+      runInBackground(`close payment link ${order.orderNumber}`, () =>
+        razorpay.cancelPaymentLink(order.payment.linkId).catch(() => {}),
+      );
+    }
+  } else {
+    // Already paid another way (the link): a second payment needs refunding.
+    const current = await Order.findById(order._id).select("payment.paymentId attention orderNumber");
+    if (current?.payment?.paymentId && current.payment.paymentId !== payment.id) {
+      const note = `Paid twice: also received ${payment.id}. Refund one payment in Razorpay.`;
+      if (!String(current.attention || "").includes(payment.id)) {
+        await Order.updateOne({ _id: order._id }, { $set: { attention: note } });
+        console.warn(`Order ${current.orderNumber} needs attention: ${note}`);
+      }
+    }
+  }
+  return Order.findById(order._id);
+}
+
 // Asks Razorpay whether an unpaid order has been paid in the meantime.
 // Returns the up-to-date order.
 export async function syncPayment(order) {
   const unpaid = ["awaiting_payment", "expired"].includes(order.status);
-  if (!unpaid || !["upi", "cod"].includes(order.payment?.method) || !order.payment.linkId) return order;
+  if (!unpaid || !["upi", "cod"].includes(order.payment?.method)) return order;
+  if (!order.payment.linkId && !order.payment.gatewayOrderId) return order;
   if (!razorpay.isConfigured()) return order;
 
-  const link = await razorpay.fetchPaymentLink(order.payment.linkId);
+  if (order.payment.linkId) {
+    const link = await razorpay.fetchPaymentLink(order.payment.linkId);
 
-  if (link.status === "paid") {
-    const payments = Array.isArray(link.payments) ? link.payments : [];
-    const captured = payments.find((payment) => payment.status === "captured") || payments[0];
-    await markPaid(order._id, captured?.payment_id || "");
-    return Order.findById(order._id);
+    if (link.status === "paid") {
+      const payments = Array.isArray(link.payments) ? link.payments : [];
+      const captured = payments.find((payment) => payment.status === "captured") || payments[0];
+      await markPaid(order._id, captured?.payment_id || "");
+      return Order.findById(order._id);
+    }
+  }
+
+  // Paid in the payment window instead?
+  if (order.payment.gatewayOrderId) {
+    const { items = [] } = await razorpay.fetchOrderPayments(order.payment.gatewayOrderId);
+    const payment =
+      items.find((item) => item.status === "captured") || items.find((item) => item.status === "authorized");
+    if (payment) return confirmGatewayPayment(order, payment);
   }
 
   return order;

@@ -29,6 +29,7 @@ import {
 import { STATES } from "../data/indianStates";
 import SavingsCelebration from "../components/SavingsCelebration";
 import "../Style/Checkout.css";
+import { openRazorpay } from "../utils/razorpayCheckout";
 
 // One key per checkout attempt, so a double-click never creates two orders.
 const newKey = () =>
@@ -191,9 +192,9 @@ const Checkout = () => {
       if (!order.paymentUrl) {
         navigate(`/order-success?order=${order.orderId}`);
       } else {
+        // The payment screen opens Razorpay's payment window straight away.
         setPayOrder(order);
         window.scrollTo({ top: 0, behavior: "smooth" });
-        if (isPhone()) window.location.assign(order.paymentUrl);
       }
     } catch (err) {
       setError(err.message);
@@ -629,6 +630,42 @@ function UpiPayment({ order, onCancel }) {
   const [message, setMessage] = useState("");
   const qrBox = useRef(null);
   const phone = isPhone();
+  const [verifying, setVerifying] = useState(false);
+  const [windowClosed, setWindowClosed] = useState(false);
+
+  // Razorpay's payment window, with the customer's details already filled in.
+  // If it can't open, phones go to the payment link as before.
+  const launchPaymentWindow = async () => {
+    const opened = await openRazorpay(order.checkout, {
+      onPaid: async (response) => {
+        setVerifying(true);
+        try {
+          const status = await api(`/orders/${order.orderId}/verify-payment`, { body: response });
+          if (status.placed) return navigate(`/order-success?order=${order.orderId}`);
+        } catch (err) {
+          setMessage(err.message);
+        }
+        setVerifying(false); // the status check below keeps watching
+      },
+      onClose: () => setWindowClosed(true),
+    });
+    if (!opened && phone && order.paymentUrl) window.location.assign(order.paymentUrl);
+  };
+  const openPaymentWindow = () => {
+    setMessage("");
+    setWindowClosed(false);
+    launchPaymentWindow();
+  };
+
+  // Open it as soon as this screen appears.
+  const autoOpened = useRef(false);
+  useEffect(() => {
+    if (autoOpened.current) return;
+    autoOpened.current = true;
+    if (order.checkout) launchPaymentWindow();
+    else if (phone && order.paymentUrl) window.location.assign(order.paymentUrl);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Saves the QR as a PNG (store name, amount, order number) to open in any UPI app.
   const downloadQr = () => {
@@ -732,11 +769,20 @@ function UpiPayment({ order, onCancel }) {
           )
         )}
 
-        {phone ? (
-          <p className="pay-hint">Tap below to pay with GPay, PhonePe, Paytm or any UPI app.</p>
-        ) : (
+        {verifying ? (
+          <p className="pay-hint">
+            <span className="pay-dot" /> Confirming your payment… please don't close this page.
+          </p>
+        ) : phone || order.checkout ? (
+          <p className="pay-hint">
+            {windowClosed ? "Payment not finished yet. " : ""}
+            Tap the button below and choose GPay, PhonePe, Paytm or any UPI app.
+          </p>
+        ) : null}
+
+        {!phone && order.paymentUrl && (
           <>
-            <p className="pay-hint">Scan with your phone camera or any UPI app</p>
+            <p className="pay-hint">{order.checkout ? "Or scan" : "Scan"} with your phone camera or any UPI app</p>
             <div className="pay-qr" ref={qrBox}>
               <QRCodeCanvas value={order.paymentUrl} size={230} level="M" fgColor="#171332" />
               <span className="pay-qr-badge">
@@ -755,9 +801,15 @@ function UpiPayment({ order, onCancel }) {
           </>
         )}
 
-        <a className="co-primary-button wide" href={order.paymentUrl}>
-          Pay {formatPrice(payNow)} with Razorpay <ArrowRight size={18} />
-        </a>
+        {order.checkout ? (
+          <button type="button" className="co-primary-button wide" onClick={openPaymentWindow} disabled={verifying}>
+            Pay {formatPrice(payNow)} now <ArrowRight size={18} />
+          </button>
+        ) : (
+          <a className="co-primary-button wide" href={order.paymentUrl}>
+            Pay {formatPrice(payNow)} with Razorpay <ArrowRight size={18} />
+          </a>
+        )}
 
         <p className="pay-waiting">
           <span className="pay-dot" /> Waiting for payment… this page updates automatically.

@@ -24,6 +24,7 @@ import * as shiprocket from "../services/shiprocket.js";
 import { syncFromShiprocket } from "../services/shiprocketShipping.js";
 import { catchUpFromScans, refreshTracking, syncFromShipway } from "../services/shippingService.js";
 import {
+  confirmGatewayPayment,
   expireOrder,
   markPaid,
   newAccessToken,
@@ -297,6 +298,28 @@ function checkoutResponse(order) {
     payOnDelivery: order.payment.method === "cod" ? order.total - (order.payment.advance || 0) : 0,
     paymentUrl: awaiting ? order.payment.linkUrl || null : null,
     expiresAt: awaiting ? order.payment.linkExpiresAt || null : null,
+    // Razorpay payment window: opens on our page with the customer's details
+    // filled in, so paying takes a tap or two.
+    checkout:
+      awaiting && order.payment.gatewayOrderId
+        ? {
+            key: env.razorpay.keyId,
+            orderId: order.payment.gatewayOrderId,
+            amount: Math.round((order.payment.method === "cod" ? order.payment.advance || 0 : order.total) * 100),
+            currency: "INR",
+            name: env.store.name,
+            description:
+              order.payment.method === "cod"
+                ? `COD advance · Order ${order.orderNumber}`
+                : `Order ${order.orderNumber}`,
+            upiOnly: Boolean(env.razorpay.upiOnly),
+            prefill: {
+              name: `${order.customer.firstName} ${order.customer.lastName}`.trim(),
+              contact: `+91${order.customer.phone}`,
+              ...(order.customer.email ? { email: order.customer.email } : {}),
+            },
+          }
+        : null,
   };
 }
 
@@ -461,6 +484,19 @@ export async function checkout(req, res) {
     order.payment.linkId = link.id;
     order.payment.linkUrl = link.short_url;
     order.payment.linkExpiresAt = expiresAt;
+
+    // The payment window (phones). If this fails the link above still works.
+    try {
+      const gatewayOrder = await razorpay.createOrder({
+        amount: method === "cod" ? order.payment.advance : order.total,
+        receipt: order.orderNumber,
+        notes: { brand: env.store.name, orderNumber: order.orderNumber },
+      });
+      order.payment.gatewayOrderId = gatewayOrder.id;
+    } catch (error) {
+      console.warn(`Razorpay order error for ${order.orderNumber} (payment link still works):`, error.message);
+    }
+
     await order.save();
   } catch (error) {
     console.error(`Razorpay payment link error for ${order.orderNumber}:`, error.message);
@@ -510,6 +546,36 @@ export async function paymentCallback(req, res) {
   res.redirect(`${site}/order-success?order=${order.accessToken}`);
 }
 
+// POST /api/orders/:token/verify-payment
+// The payment window reports success with a signed result; check it, record
+// the payment and tell the page where to go.
+export async function verifyPayment(req, res) {
+  let order = await findByToken(req.params.token);
+  const {
+    razorpay_payment_id: paymentId,
+    razorpay_order_id: gatewayOrderId,
+    razorpay_signature: signature,
+  } = req.body || {};
+
+  const valid = [paymentId, gatewayOrderId, signature].every(
+    (value) => typeof value === "string" && value.length > 0 && value.length < 200,
+  );
+  if (!valid || gatewayOrderId !== order.payment.gatewayOrderId) {
+    throw new HttpError(400, "This payment doesn't match your order.");
+  }
+  if (!razorpay.verifyCheckoutSignature({ orderId: gatewayOrderId, paymentId, signature })) {
+    throw new HttpError(400, "We couldn't verify this payment. If money left your account, contact us.");
+  }
+
+  if (!PLACED_STATUSES.includes(order.status)) {
+    const payment = await razorpay.fetchPayment(paymentId);
+    order = await confirmGatewayPayment(order, payment);
+  }
+
+  res.set("Cache-Control", "no-store");
+  res.json(statusPayload(order));
+}
+
 // POST /api/payments/razorpay/webhook
 // Optional but recommended: Razorpay calls this from its own servers, so the
 // order is confirmed even if the customer closes the page right after paying.
@@ -540,6 +606,12 @@ export async function razorpayWebhook(req, res) {
       link?.id && typeof link.id === "string"
         ? await Order.findOne({ "payment.linkId": link.id })
         : null;
+
+    // Paid in the payment window (Standard Checkout).
+    if (!order && payment?.order_id && ["payment.captured", "payment.authorized", "order.paid"].includes(event.event)) {
+      const byGateway = await Order.findOne({ "payment.gatewayOrderId": String(payment.order_id) });
+      if (byGateway) await confirmGatewayPayment(byGateway, payment);
+    }
 
     if (order) {
       if (event.event === "payment_link.paid") {
